@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+/* Ginagawang Tailwind colors ang theme variables (bg-brand, text-ink, etc.) */
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-head: var(--head);
+
+  --color-status-clean: var(--st-clean);
+  --color-status-clean-text: var(--st-clean-text);
+  --color-status-worn: var(--st-worn);
+  --color-status-worn-text: var(--st-worn-text);
+  --color-status-laundry: var(--st-laundry);
+  --color-status-laundry-text: var(--st-laundry-text);
+}
+
+/* DEFAULT: Rosé gold */
+:root,
+[data-theme="default"] {
+  --page: #fdebeb;
+  --card: #ffffff;
+  --ink: #3b2626;
+  --muted: #7a4a4a;
+  --line: #f3b6b6;
+  --brand: #a56c6c;
+  --brand-hover: #915858;
+  --brand-soft: #ffd7d7;
+  --accent: #a56c6c;
+  --head: #915858;
+
+  /* Status: kulay ng border, tuldok, at text (puti ang background ng badge) */
+  --st-clean: #e0a2a2;
+  --st-clean-text: #915858;
+  --st-worn: #c38888;
+  --st-worn-text: #7a4343;
+  --st-laundry: #915858;
+  --st-laundry-text: #4a2323;
+}
+
+/* DARK */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0d10;
+  --card: #171c22;
+  --ink: #e7eef5;
+  --muted: #9fb0c2;
+  --line: #2a333d;
+  --brand: #a56c6c;
+  --brand-hover: #915858;
+  --brand-soft: #2a333d;
+  --accent: #e0a2a2;
+  --head: #2a333d;
+
+  --st-clean: #e7eef5;
+  --st-clean-text: #e7eef5;
+  --st-worn: #5d6f82;
+  --st-worn-text: #9fb0c2;
+  --st-laundry: #a56c6c;
+  --st-laundry-text: #e0a2a2;
+}
+
+/* MEN'S: slate */
+[data-theme="men"] {
+  --page: #e7eef5;
+  --card: #ffffff;
+  --ink: #171c22;
+  --muted: #5d6f82;
+  --line: #c5d1de;
+  --brand: #2a333d;
+  --brand-hover: #0b0d10;
+  --brand-soft: #d6e0eb;
+  --accent: #2a333d;
+  --head: #171c22;
+
+  --st-clean: #5d6f82;
+  --st-clean-text: #5d6f82;
+  --st-worn: #2a333d;
+  --st-worn-text: #2a333d;
+  --st-laundry: #0b0d10;
+  --st-laundry-text: #0b0d10;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--line);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--page);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  input,
+  select,
+  textarea {
+    background-color: var(--card);
+    color: var(--ink);
+  }
+
+  input::placeholder {
+    color: var(--muted);
+    opacity: 0.7;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* Login at Register: hindi pumuputi ang input kapag nag-autofill */
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  box-shadow: 0 0 0 1000px #2b0508 inset;
+  transition: background-color 9999s ease-in-out 0s;
+}

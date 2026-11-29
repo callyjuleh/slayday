@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" fill="none">
+  <defs>
+    <linearGradient id="cherry" x1="100" y1="20" x2="620" y2="230" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff9aba"/>
+      <stop offset=".22" stop-color="#d9134f"/>
+      <stop offset=".48" stop-color="#76051f"/>
+      <stop offset=".72" stop-color="#ef315f"/>
+      <stop offset="1" stop-color="#a50b33"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#cherry)" stroke="#ff4f76" stroke-width="3">
+    <path d="M62 214c-30-22-25-74 8-96 34-23 82-7 99 32 20-53 53-100 103-120-18 52-58 110-120 145 48 17 101-2 127-45-10 53-55 91-111 91-41 0-78-16-106-7z"/>
+    <text x="155" y="205" fill="url(#cherry)" stroke="#ff82a2" stroke-width="2" font-family="Georgia, 'Times New Roman', serif" font-size="174" font-style="italic" font-weight="700">SlayDay</text>
+  </g>
+  <g fill="#9f1239" stroke="#ff839f" stroke-width="2">
+    <ellipse cx="155" cy="52" rx="16" ry="19"/>
+    <ellipse cx="188" cy="48" rx="16" ry="19"/>
+    <path d="M172 58c2-20 16-34 25-42M174 58c-4-19-17-35-28-43"/>
+  </g>
+  <path d="M145 35c-38-24-72-19-97 12 39 9 70 12 97-12zm32-2c35-25 69-23 96 7-38 12-67 15-96-7z" fill="#9f1239" stroke="#ff839f" stroke-width="4"/>
+  <circle cx="161" cy="36" r="10" fill="#d91d4c" stroke="#ff839f" stroke-width="3"/>
+  <path d="M625 44l8 24 24 8-24 8-8 24-8-24-24-8 24-8zM590 205l5 15 15 5-15 5-5 15-5-15-15-5 15-5z" fill="#ffb0c3"/>
+</svg>
