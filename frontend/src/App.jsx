@@ -1,11 +1,5 @@
 
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  useLocation,
-} from "react-router-dom";
-
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";
 
@@ -21,24 +15,15 @@ import HistoryPage from "./pages/HistoryPage";
 
 function AppContent() {
   const { pathname } = useLocation();
-
-  const isAuthPage =
-    pathname === "/login" || pathname === "/register";
+  const isAuthPage = pathname === "/login" || pathname === "/register";
 
   return (
     <>
       {!isAuthPage && <Navbar />}
 
       <Routes>
-        <Route
-          path="/login"
-          element={<LoginPage />}
-        />
-
-        <Route
-          path="/register"
-          element={<RegisterPage />}
-        />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
         <Route
           path="/"
@@ -57,7 +42,7 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
-        
+
         <Route
           path="/schedule"
           element={
@@ -78,11 +63,7 @@ function AppContent() {
 
         <Route
           path="*"
-          element={
-            <p className="p-8">
-              Page not found.
-            </p>
-          }
+          element={<p className="p-8 text-white">Page not found.</p>}
         />
       </Routes>
     </>

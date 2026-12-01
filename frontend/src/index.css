@@ -1,7 +1,6 @@
 
 @import "tailwindcss";
 
-/* SlayDay — fixed Cherry Glossy theme */
 @theme inline {
   --color-page: var(--page);
   --color-card: var(--card);
@@ -13,198 +12,326 @@
   --color-brand-soft: var(--brand-soft);
   --color-accent: var(--accent);
   --color-head: var(--head);
-
-  --color-status-clean: var(--st-clean);
-  --color-status-clean-text: var(--st-clean-text);
-  --color-status-worn: var(--st-worn);
-  --color-status-worn-text: var(--st-worn-text);
-  --color-status-laundry: var(--st-laundry);
-  --color-status-laundry-text: var(--st-laundry-text);
 }
 
 :root {
   color-scheme: dark;
-  --page: #1b0007;
-  --card: #26070e;
-  --ink: #f8edf0;
-  --muted: #c3a5ad;
-  --line: #54202d;
-  --brand: #8f1838;
-  --brand-hover: #ad244a;
-  --brand-soft: #42101f;
-  --accent: #e5a0b3;
-  --head: #f4dce3;
 
-  --st-clean: #d98ca5;
-  --st-clean-text: #ffe8ef;
-  --st-worn: #b86b83;
-  --st-worn-text: #ffe8ef;
-  --st-laundry: #7e2945;
-  --st-laundry-text: #ffe8ef;
+  --page: #1b0309;
+  --card: #2a0711;
+  --ink: #f8e9ed;
+  --muted: #c49aa5;
+  --line: #54202e;
+  --brand: #a3163c;
+  --brand-hover: #c21d4b;
+  --brand-soft: #451321;
+  --accent: #f0a3b8;
+  --head: #f6dce3;
 }
 
 @layer base {
   *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--line);
+  *::before,
+  *::after {
+    box-sizing: border-box;
   }
 
   html {
     min-height: 100%;
-    background: #1b0007;
+    background: var(--page);
+    scroll-behavior: smooth;
   }
 
   body {
     min-height: 100vh;
     margin: 0;
-    background:
-      radial-gradient(ellipse at 50% 110%, rgba(116, 20, 31, 0.62), transparent 48%),
-      linear-gradient(180deg, #190006 0%, #26070d 58%, #4a1016 100%);
-    background-attachment: fixed;
+    overflow-x: hidden;
     color: var(--ink);
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Inter, Montserrat, Arial, sans-serif;
+
+    background:
+      radial-gradient(
+        ellipse at 50% -15%,
+        rgba(163, 22, 60, 0.25),
+        transparent 48%
+      ),
+      linear-gradient(
+        180deg,
+        #1b0309 0%,
+        #240610 55%,
+        #310a17 100%
+      );
+
+    background-attachment: fixed;
   }
 
   #root {
     min-height: 100vh;
   }
 
+  button {
+    cursor: pointer;
+  }
+
   input,
   select,
   textarea {
-    background-color: #21060c;
+    max-width: 100%;
     color: var(--ink);
   }
 
   input::placeholder,
   textarea::placeholder {
     color: var(--muted);
-    opacity: 0.75;
-  }
-
-  select option {
-    background: #26070e;
-    color: #f8edf0;
-  }
-
-  button {
-    cursor: pointer;
   }
 
   ::selection {
-    color: #fff;
-    background: #8f1838;
+    color: white;
+    background: var(--brand);
   }
 }
 
 @layer components {
-  .cherry-surface {
-    border: 1px solid rgba(220, 151, 171, 0.18);
-    background: rgba(38, 7, 14, 0.78);
-    box-shadow: 0 14px 36px rgb(0 0 0 / 18%);
-    backdrop-filter: blur(14px);
+  .glass-panel,
+  .slayday-surface {
+    border: 1px solid rgba(255, 222, 232, 0.17);
+    background: rgba(255, 245, 248, 0.075);
+
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+
+    box-shadow:
+      0 15px 35px rgba(0, 0, 0, 0.25),
+      0 5px 12px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.10);
+
+    border-radius: 18px;
   }
 
-  .cherry-input {
-    border: 1px solid var(--line);
-    border-radius: 0.75rem;
-    background: #21060c;
+  .glass-card {
+    border: 1px solid rgba(255, 222, 232, 0.17);
+    background: rgba(255, 245, 248, 0.065);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.23),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+    border-radius: 18px;
+    transition: all 0.25s ease;
+  }
+
+  .glass-card:hover {
+    border-color: rgba(240, 163, 184, 0.35);
+
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.32),
+      0 5px 15px rgba(120, 20, 50, 0.15);
+  }
+
+  .glass-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+
+    border: 1px solid rgba(255, 222, 232, 0.20);
+    border-radius: 18px;
+
+    background: rgba(255, 245, 248, 0.065);
+
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+
+    box-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.30),
+      0 5px 14px rgba(0, 0, 0, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(240, 163, 184, 0.45) transparent;
+  }
+
+  .glass-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
     color: var(--ink);
+    background: transparent;
+  }
+
+  .glass-table thead {
+    background: rgba(125, 24, 53, 0.25);
+  }
+
+  .glass-table th {
+    padding: 15px 18px;
+    color: #f4cbd7;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border-bottom: 1px solid rgba(255, 222, 232, 0.17);
+  }
+
+  .glass-table td {
+    padding: 13px 18px;
+    font-size: 12px;
+    border-bottom: 1px solid rgba(255, 222, 232, 0.09);
+    background: rgba(255, 255, 255, 0.012);
+  }
+
+  .glass-table tbody tr {
+    transition: background 0.2s ease;
+  }
+
+  .glass-table tbody tr:hover {
+    background: rgba(255, 222, 232, 0.075);
+  }
+
+  .glass-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .glass-input {
+    width: 100%;
+    border: 1px solid rgba(255, 222, 232, 0.20);
+    border-radius: 12px;
+    background: rgba(255, 245, 248, 0.07);
+    color: white;
+    padding: 12px 15px;
     outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: all 0.2s ease;
   }
 
-  .cherry-input:focus {
+  .glass-input:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(229, 160, 179, 0.16);
+    box-shadow:
+      0 0 0 3px rgba(240, 163, 184, 0.13),
+      0 5px 15px rgba(0, 0, 0, 0.15);
+  }
+
+  .glass-input::placeholder {
+    color: #c49aa5;
+  }
+
+  .glass-button {
+    border: 1px solid rgba(255, 222, 232, 0.22);
+    border-radius: 999px;
+    background: rgba(255, 245, 248, 0.10);
+    color: white;
+    padding: 10px 20px;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.20);
+    transition: all 0.2s ease;
+  }
+
+  .glass-button:hover {
+    background: rgba(255, 245, 248, 0.18);
+    border-color: rgba(240, 163, 184, 0.5);
+    transform: translateY(-2px);
+  }
+
+  .glass-modal {
+    border: 1px solid rgba(255, 222, 232, 0.20);
+    border-radius: 24px;
+    background: rgba(37, 5, 15, 0.88);
+
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+
+    box-shadow:
+      0 25px 70px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .glass-navbar {
+    border-bottom: 1px solid rgba(255, 222, 232, 0.13);
+    background: rgba(36, 4, 10, 0.76);
+
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Wardrobe page only */
+  .wardrobe-page {
+    min-height: 100vh;
+    background: radial-gradient(
+      ellipse at center,
+      #521014 0%,
+      #24040A 100%
+    );
+  }
+
+  .auth-input:-webkit-autofill,
+  .auth-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #fff;
+    caret-color: #fff;
+    box-shadow: 0 0 0 1000px #2b0508 inset;
   }
 }
 
-.auth-input:-webkit-autofill,
-.auth-input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #ffffff;
-  caret-color: #ffffff;
-  box-shadow: 0 0 0 1000px #2b0508 inset;
-  transition: background-color 9999s ease-in-out 0s;
+@media (max-width: 1024px) {
+  .glass-panel,
+  .glass-card {
+    border-radius: 16px;
+  }
+
+  .glass-table th,
+  .glass-table td {
+    padding: 12px 14px;
+  }
 }
 
-/* =========================================
-   SLAYDAY — GLOBAL GLASSMORPHISM TABLES
-========================================= */
+@media (max-width: 640px) {
+  body {
+    overflow-x: hidden;
+  }
 
-.glass-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid rgba(226, 165, 183, 0.20);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.045);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow:
-    0 12px 35px rgba(0, 0, 0, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  .glass-panel,
+  .glass-card,
+  .slayday-surface {
+    border-radius: 14px;
+  }
+
+  .glass-table-wrap {
+    border-radius: 14px;
+  }
+
+  .glass-table {
+    min-width: 600px;
+  }
+
+  .glass-table th,
+  .glass-table td {
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+
+  .glass-input {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .glass-button {
+    padding: 9px 16px;
+    font-size: 12px;
+  }
 }
 
-.glass-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  color: #f8edf0;
-  background: transparent;
-}
-
-.glass-table thead {
-  background: rgba(120, 30, 55, 0.22);
-}
-
-.glass-table th {
-  padding: 15px 18px;
-  color: #e8bdca;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border-bottom: 1px solid rgba(226, 165, 183, 0.18);
-}
-
-.glass-table td {
-  padding: 13px 18px;
-  font-size: 12px;
-  color: #f2e3e8;
-  border-bottom: 1px solid rgba(226, 165, 183, 0.10);
-}
-
-.glass-table tbody tr {
-  background: rgba(255, 255, 255, 0.012);
-  transition: background 0.2s ease;
-}
-
-.glass-table tbody tr:hover {
-  background: rgba(226, 165, 183, 0.09);
-}
-
-.glass-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-/* Wardrobe-only background */
-.wardrobe-page {
-  background: radial-gradient(
-    ellipse at center,
-    #521014 0%,
-    #24040A 100%
-  );
-}
-
-/* Other page glass panels */
-.glass-panel {
-  border: 1px solid rgba(226, 165, 183, 0.17);
-  background: rgba(255, 255, 255, 0.045);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-radius: 18px;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
