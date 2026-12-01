@@ -1,6 +1,7 @@
+
 @import "tailwindcss";
 
-/* Ginagawang Tailwind colors ang theme variables (bg-brand, text-ink, etc.) */
+/* SlayDay — fixed Cherry Glossy theme */
 @theme inline {
   --color-page: var(--page);
   --color-card: var(--card);
@@ -21,70 +22,25 @@
   --color-status-laundry-text: var(--st-laundry-text);
 }
 
-/* DEFAULT: Rosé gold */
-:root,
-[data-theme="default"] {
-  --page: #fdebeb;
-  --card: #ffffff;
-  --ink: #3b2626;
-  --muted: #7a4a4a;
-  --line: #f3b6b6;
-  --brand: #a56c6c;
-  --brand-hover: #915858;
-  --brand-soft: #ffd7d7;
-  --accent: #a56c6c;
-  --head: #915858;
-
-  /* Status: kulay ng border, tuldok, at text (puti ang background ng badge) */
-  --st-clean: #e0a2a2;
-  --st-clean-text: #915858;
-  --st-worn: #c38888;
-  --st-worn-text: #7a4343;
-  --st-laundry: #915858;
-  --st-laundry-text: #4a2323;
-}
-
-/* DARK */
-[data-theme="dark"] {
+:root {
   color-scheme: dark;
-  --page: #0b0d10;
-  --card: #171c22;
-  --ink: #e7eef5;
-  --muted: #9fb0c2;
-  --line: #2a333d;
-  --brand: #a56c6c;
-  --brand-hover: #915858;
-  --brand-soft: #2a333d;
-  --accent: #e0a2a2;
-  --head: #2a333d;
+  --page: #1b0007;
+  --card: #26070e;
+  --ink: #f8edf0;
+  --muted: #c3a5ad;
+  --line: #54202d;
+  --brand: #8f1838;
+  --brand-hover: #ad244a;
+  --brand-soft: #42101f;
+  --accent: #e5a0b3;
+  --head: #f4dce3;
 
-  --st-clean: #e7eef5;
-  --st-clean-text: #e7eef5;
-  --st-worn: #5d6f82;
-  --st-worn-text: #9fb0c2;
-  --st-laundry: #a56c6c;
-  --st-laundry-text: #e0a2a2;
-}
-
-/* MEN'S: slate */
-[data-theme="men"] {
-  --page: #e7eef5;
-  --card: #ffffff;
-  --ink: #171c22;
-  --muted: #5d6f82;
-  --line: #c5d1de;
-  --brand: #2a333d;
-  --brand-hover: #0b0d10;
-  --brand-soft: #d6e0eb;
-  --accent: #2a333d;
-  --head: #171c22;
-
-  --st-clean: #5d6f82;
-  --st-clean-text: #5d6f82;
-  --st-worn: #2a333d;
-  --st-worn-text: #2a333d;
-  --st-laundry: #0b0d10;
-  --st-laundry-text: #0b0d10;
+  --st-clean: #d98ca5;
+  --st-clean-text: #ffe8ef;
+  --st-worn: #b86b83;
+  --st-worn-text: #ffe8ef;
+  --st-laundry: #7e2945;
+  --st-laundry-text: #ffe8ef;
 }
 
 @layer base {
@@ -96,36 +52,159 @@
     border-color: var(--line);
   }
 
+  html {
+    min-height: 100%;
+    background: #1b0007;
+  }
+
   body {
+    min-height: 100vh;
     margin: 0;
-    background-color: var(--page);
+    background:
+      radial-gradient(ellipse at 50% 110%, rgba(116, 20, 31, 0.62), transparent 48%),
+      linear-gradient(180deg, #190006 0%, #26070d 58%, #4a1016 100%);
+    background-attachment: fixed;
     color: var(--ink);
     font-family: Arial, Helvetica, sans-serif;
-    transition: background-color 0.2s, color 0.2s;
+  }
+
+  #root {
+    min-height: 100vh;
   }
 
   input,
   select,
   textarea {
-    background-color: var(--card);
+    background-color: #21060c;
     color: var(--ink);
   }
 
-  input::placeholder {
+  input::placeholder,
+  textarea::placeholder {
     color: var(--muted);
-    opacity: 0.7;
+    opacity: 0.75;
+  }
+
+  select option {
+    background: #26070e;
+    color: #f8edf0;
   }
 
   button {
     cursor: pointer;
   }
+
+  ::selection {
+    color: #fff;
+    background: #8f1838;
+  }
 }
 
-/* Login at Register: hindi pumuputi ang input kapag nag-autofill */
+@layer components {
+  .cherry-surface {
+    border: 1px solid rgba(220, 151, 171, 0.18);
+    background: rgba(38, 7, 14, 0.78);
+    box-shadow: 0 14px 36px rgb(0 0 0 / 18%);
+    backdrop-filter: blur(14px);
+  }
+
+  .cherry-input {
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: #21060c;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .cherry-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(229, 160, 179, 0.16);
+  }
+}
+
 .auth-input:-webkit-autofill,
 .auth-input:-webkit-autofill:focus {
   -webkit-text-fill-color: #ffffff;
   caret-color: #ffffff;
   box-shadow: 0 0 0 1000px #2b0508 inset;
   transition: background-color 9999s ease-in-out 0s;
+}
+
+/* =========================================
+   SLAYDAY — GLOBAL GLASSMORPHISM TABLES
+========================================= */
+
+.glass-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid rgba(226, 165, 183, 0.20);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+.glass-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #f8edf0;
+  background: transparent;
+}
+
+.glass-table thead {
+  background: rgba(120, 30, 55, 0.22);
+}
+
+.glass-table th {
+  padding: 15px 18px;
+  color: #e8bdca;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(226, 165, 183, 0.18);
+}
+
+.glass-table td {
+  padding: 13px 18px;
+  font-size: 12px;
+  color: #f2e3e8;
+  border-bottom: 1px solid rgba(226, 165, 183, 0.10);
+}
+
+.glass-table tbody tr {
+  background: rgba(255, 255, 255, 0.012);
+  transition: background 0.2s ease;
+}
+
+.glass-table tbody tr:hover {
+  background: rgba(226, 165, 183, 0.09);
+}
+
+.glass-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Wardrobe-only background */
+.wardrobe-page {
+  background: radial-gradient(
+    ellipse at center,
+    #521014 0%,
+    #24040A 100%
+  );
+}
+
+/* Other page glass panels */
+.glass-panel {
+  border: 1px solid rgba(226, 165, 183, 0.17);
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
 }

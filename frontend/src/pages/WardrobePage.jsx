@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef } from "react";
 import {
   getItems,
@@ -18,8 +19,6 @@ import {
   Upload,
   ChevronLeft,
   ChevronRight,
-  LayoutGrid,
-  List,
 } from "lucide-react";
 
 const emptyForm = {
@@ -55,7 +54,6 @@ function colorSwatch(name) {
   return COLOR_MAP[String(name || "").toLowerCase().trim()] || null;
 }
 
-// STATUS BADGE: puti ang background, kulay ang border, tuldok, at text
 const STATUS = {
   clean: {
     label: "Clean",
@@ -91,7 +89,6 @@ function StatusBadge({ status }) {
   );
 }
 
-// Litrato ng damit, o placeholder kapag wala pa
 function ItemPhoto({ item, iconSize = 40 }) {
   if (item.image_url) {
     return (
@@ -105,6 +102,7 @@ function ItemPhoto({ item, iconSize = 40 }) {
   }
 
   const swatch = colorSwatch(item.color);
+
   return (
     <div className="flex h-full w-full items-center justify-center bg-brand-soft">
       <Shirt
@@ -117,7 +115,6 @@ function ItemPhoto({ item, iconSize = 40 }) {
   );
 }
 
-// Hanger na nakasabit sa rod
 function Hanger() {
   return (
     <svg
@@ -136,12 +133,15 @@ function Hanger() {
   );
 }
 
-/* ---------- PHOTO HELPERS ---------- */
-// Pinaliliit ang litrato (max 1000px) para magaan i-upload
+/* PHOTO HELPERS */
 async function resizeImage(file, maxSize = 1000) {
   try {
     const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(
+      1,
+      maxSize / Math.max(bitmap.width, bitmap.height)
+    );
+
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
@@ -150,12 +150,16 @@ async function resizeImage(file, maxSize = 1000) {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
     if (bitmap.close) bitmap.close();
 
     const blob = await new Promise((resolve) =>
       canvas.toBlob(resolve, "image/jpeg", 0.85)
     );
-    return blob ? new File([blob], "photo.jpg", { type: "image/jpeg" }) : file;
+
+    return blob
+      ? new File([blob], "photo.jpg", { type: "image/jpeg" })
+      : file;
   } catch {
     return file;
   }
@@ -171,14 +175,21 @@ function CameraModal({ onCapture, onClose }) {
     let cancelled = false;
 
     navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: "environment" }, audio: false })
+      .getUserMedia({
+        video: { facingMode: "environment" },
+        audio: false,
+      })
       .then((stream) => {
         if (cancelled) {
           stream.getTracks().forEach((track) => track.stop());
           return;
         }
+
         streamRef.current = stream;
-        if (videoRef.current) videoRef.current.srcObject = stream;
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
       })
       .catch(() => {
         setError(
@@ -188,6 +199,7 @@ function CameraModal({ onCapture, onClose }) {
 
     return () => {
       cancelled = true;
+
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((track) => track.stop());
       }
@@ -196,17 +208,33 @@ function CameraModal({ onCapture, onClose }) {
 
   function capture() {
     const video = videoRef.current;
+
     if (!video || !video.videoWidth) return;
 
-    const scale = Math.min(1, 1000 / Math.max(video.videoWidth, video.videoHeight));
+    const scale = Math.min(
+      1,
+      1000 / Math.max(video.videoWidth, video.videoHeight)
+    );
+
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(video.videoWidth * scale);
     canvas.height = Math.round(video.videoHeight * scale);
-    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.getContext("2d").drawImage(
+      video,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
 
     canvas.toBlob(
       (blob) => {
-        if (blob) onCapture(new File([blob], "photo.jpg", { type: "image/jpeg" }));
+        if (blob) {
+          onCapture(
+            new File([blob], "photo.jpg", { type: "image/jpeg" })
+          );
+        }
       },
       "image/jpeg",
       0.85
@@ -218,6 +246,7 @@ function CameraModal({ onCapture, onClose }) {
       <div className="w-full max-w-md rounded-3xl bg-card p-5 shadow-2xl">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-lg font-bold text-ink">Take a photo</h3>
+
           <button
             type="button"
             onClick={onClose}
@@ -229,7 +258,9 @@ function CameraModal({ onCapture, onClose }) {
         </div>
 
         {error ? (
-          <p className="rounded-lg bg-red-100 p-3 text-sm text-red-700">{error}</p>
+          <p className="rounded-lg bg-red-100 p-3 text-sm text-red-700">
+            {error}
+          </p>
         ) : (
           <video
             ref={videoRef}
@@ -255,6 +286,7 @@ function CameraModal({ onCapture, onClose }) {
             <Camera size={18} />
             Capture
           </button>
+
           <button
             type="button"
             onClick={onClose}
@@ -279,26 +311,35 @@ function PhotoPicker({ file, existingUrl, removed, onFile, onRemove }) {
       setPreview(null);
       return undefined;
     }
+
     const url = URL.createObjectURL(file);
     setPreview(url);
+
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  const shown = preview || (!removed && existingUrl ? imageUrl(existingUrl) : null);
+  const shown =
+    preview || (!removed && existingUrl ? imageUrl(existingUrl) : null);
 
   async function handleFile(e) {
     const chosen = e.target.files && e.target.files[0];
     e.target.value = "";
+
     if (!chosen) return;
+
     if (!chosen.type.startsWith("image/")) {
       alert("Please choose an image file.");
       return;
     }
+
     onFile(await resizeImage(chosen));
   }
 
   function takePhoto() {
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    if (
+      navigator.mediaDevices &&
+      navigator.mediaDevices.getUserMedia
+    ) {
       setCameraOpen(true);
     } else if (captureRef.current) {
       captureRef.current.click();
@@ -316,7 +357,11 @@ function PhotoPicker({ file, existingUrl, removed, onFile, onRemove }) {
 
       <div className="mx-auto aspect-[3/4] w-full max-w-[220px] overflow-hidden rounded-2xl border border-dashed border-line bg-brand-soft">
         {shown ? (
-          <img src={shown} alt="Clothing preview" className="h-full w-full object-cover" />
+          <img
+            src={shown}
+            alt="Clothing preview"
+            className="h-full w-full object-cover"
+          />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 p-4 text-center text-muted">
             <Camera size={30} />
@@ -328,9 +373,14 @@ function PhotoPicker({ file, existingUrl, removed, onFile, onRemove }) {
       </div>
 
       <div className="mt-3 flex flex-wrap justify-center gap-2">
-        <button type="button" onClick={takePhoto} className={buttonClass}>
+        <button
+          type="button"
+          onClick={takePhoto}
+          className={buttonClass}
+        >
           <Camera size={16} /> Take photo
         </button>
+
         <button
           type="button"
           onClick={() => uploadRef.current && uploadRef.current.click()}
@@ -338,6 +388,7 @@ function PhotoPicker({ file, existingUrl, removed, onFile, onRemove }) {
         >
           <Upload size={16} /> Upload
         </button>
+
         {shown && (
           <button
             type="button"
@@ -356,6 +407,7 @@ function PhotoPicker({ file, existingUrl, removed, onFile, onRemove }) {
         className="hidden"
         onChange={handleFile}
       />
+
       <input
         ref={captureRef}
         type="file"
@@ -378,17 +430,18 @@ function PhotoPicker({ file, existingUrl, removed, onFile, onRemove }) {
   );
 }
 
-/* ---------- PAGE ---------- */
+/* PAGE */
 export default function WardrobePage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState("closet");
+
   const [filters, setFilters] = useState({
     search: "",
     type: "",
     color: "",
     status: "",
   });
+
   const [selectedId, setSelectedId] = useState(null);
 
   const [formOpen, setFormOpen] = useState(false);
@@ -402,7 +455,6 @@ export default function WardrobePage() {
   const railRef = useRef(null);
   const itemRefs = useRef({});
 
-  // READ ITEMS
   async function fetchItems() {
     try {
       const response = await getItems({
@@ -411,6 +463,7 @@ export default function WardrobePage() {
         color: filters.color || undefined,
         status: filters.status || undefined,
       });
+
       setItems(response.data);
     } catch (error) {
       console.error(error);
@@ -426,11 +479,15 @@ export default function WardrobePage() {
   const selected = items.find((item) => item.id === selectedId) || null;
   const selectedIndex = items.findIndex((item) => item.id === selectedId);
 
-  /* ----- closet navigation ----- */
   function scrollToItem(id) {
     const node = itemRefs.current[id];
+
     if (node) {
-      node.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      node.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
     }
   }
 
@@ -441,19 +498,29 @@ export default function WardrobePage() {
 
   function moveSelection(direction) {
     if (items.length === 0) return;
+
     let index;
+
     if (selectedIndex === -1) {
       index = direction > 0 ? 0 : items.length - 1;
     } else {
-      index = Math.min(Math.max(selectedIndex + direction, 0), items.length - 1);
+      index = Math.min(
+        Math.max(selectedIndex + direction, 0),
+        items.length - 1
+      );
     }
+
     selectItem(items[index].id);
   }
 
   function scrollRail(direction) {
     const rail = railRef.current;
+
     if (rail) {
-      rail.scrollBy({ left: direction * rail.clientWidth * 0.8, behavior: "smooth" });
+      rail.scrollBy({
+        left: direction * rail.clientWidth * 0.8,
+        behavior: "smooth",
+      });
     }
   }
 
@@ -467,12 +534,10 @@ export default function WardrobePage() {
     }
   }
 
-  /* ----- filters ----- */
   function handleFilter(e) {
     setFilters({ ...filters, [e.target.name]: e.target.value });
   }
 
-  /* ----- add / edit form ----- */
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
@@ -488,6 +553,7 @@ export default function WardrobePage() {
 
   function openEdit(item) {
     setEditing(item);
+
     setForm({
       name: item.name,
       type: item.type,
@@ -495,6 +561,7 @@ export default function WardrobePage() {
       style: item.style || "",
       status: item.status,
     });
+
     setPhotoFile(null);
     setRemovePhoto(false);
     setFormError("");
@@ -509,7 +576,6 @@ export default function WardrobePage() {
     setFormError("");
   }
 
-  // CREATE AND UPDATE
   async function handleSubmit(e) {
     e.preventDefault();
     setFormError("");
@@ -520,38 +586,50 @@ export default function WardrobePage() {
     }
 
     const data = new FormData();
+
     data.append("name", form.name.trim());
     data.append("type", form.type);
     data.append("color", form.color.trim());
     data.append("style", form.style);
     data.append("status", form.status);
-    if (photoFile) data.append("image", photoFile);
-    else if (removePhoto) data.append("remove_image", "true");
+
+    if (photoFile) {
+      data.append("image", photoFile);
+    } else if (removePhoto) {
+      data.append("remove_image", "true");
+    }
 
     setSaving(true);
+
     try {
       if (editing) {
         await updateItem(editing.id, data);
       } else {
         await createItem(data);
       }
+
       closeForm();
       fetchItems();
     } catch (error) {
       console.error(error);
-      setFormError(error.response?.data?.message || "Something went wrong.");
+      setFormError(
+        error.response?.data?.message || "Something went wrong."
+      );
     } finally {
       setSaving(false);
     }
   }
 
-  // DELETE ITEM
   async function handleDelete(item) {
     if (!window.confirm(`Delete "${item.name}"?`)) return;
 
     try {
       await deleteItem(item.id);
-      if (selectedId === item.id) setSelectedId(null);
+
+      if (selectedId === item.id) {
+        setSelectedId(null);
+      }
+
       fetchItems();
     } catch (error) {
       console.error(error);
@@ -570,351 +648,237 @@ export default function WardrobePage() {
     }`;
 
   return (
-    <main className="relative mx-auto min-h-screen max-w-7xl overflow-hidden p-6">
-      <div className="pointer-events-none absolute -right-20 top-10 h-64 w-64 rounded-full bg-brand-soft/50 blur-3xl" />
+    <main className="relative mx-auto min-h-screen max-w-7xl overflow-hidden px-5 pb-16 pt-10 md:px-8">
+      <div className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-[#8f1838]/20 blur-3xl" />
 
-      <div className="relative space-y-6">
-        {/* PAGE HEADER */}
+      <div className="relative space-y-8">
+        {/* PAGE TITLE */}
         <section className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-accent">
-              Your Personal Collection
-            </p>
-            <h1 className="text-3xl font-bold text-ink md:text-4xl">
-              My Wardrobe
+            <h1 className="text-3xl font-extrabold tracking-tight text-white md:text-4xl">
+              Fashion Vault
             </h1>
-            <p className="mt-2 text-muted">
-              Browse your closet and keep track of what you wear.
-            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 rounded-2xl border border-line bg-card px-4 py-2.5 shadow-sm">
-              <Shirt size={20} className="text-accent" />
-              <div>
-                <p className="text-lg font-bold leading-none text-ink">
-                  {items.length}
-                </p>
-                <p className="text-xs text-muted">Items found</p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={openAdd}
-              className="flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-semibold text-white shadow-lg shadow-brand/20 transition hover:bg-brand-hover"
-            >
-              <Plus size={18} />
-              Add Clothing
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={openAdd}
+            className="flex items-center gap-2 rounded-full border border-[#c98298]/60 bg-[#4b101e]/80 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-black/20 transition hover:border-[#e5a0b3] hover:bg-[#70172d]"
+          >
+            <Plus size={15} />
+            Add Clothing
+          </button>
         </section>
 
-        {/* SEARCH, FILTERS, AND VIEW TOGGLE */}
-        <section className="rounded-2xl border border-line/70 bg-card/80 p-5 shadow-sm backdrop-blur-xl">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Search size={19} className="text-accent" />
-              <h2 className="font-bold text-ink">Search and Filter</h2>
-            </div>
+        {/* HANGING WARDROBE RAIL */}
+        <section className="relative">
+          {loading ? (
+            <p className="py-12 text-center text-sm text-[#c3a5ad]">
+              Opening your fashion vault...
+            </p>
+          ) : items.length === 0 ? (
+            <div className="rounded-2xl border border-[#713044]/60 bg-[#26070e]/65 px-6 py-10 text-center">
+              <Shirt size={34} className="mx-auto mb-3 text-[#d98ca5]" />
 
-            <div className="inline-flex gap-1 rounded-full border border-line bg-page p-1">
+              <p className="font-semibold text-white">
+                Your fashion vault is empty.
+              </p>
+
+              <p className="mt-1 text-sm text-[#c3a5ad]">
+                Add your first clothing piece to start building your collection.
+              </p>
+
               <button
                 type="button"
-                onClick={() => setView("closet")}
-                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold ${
-                  view === "closet" ? "bg-brand text-white" : "text-muted"
-                }`}
+                onClick={openAdd}
+                className="mt-4 rounded-full bg-[#8f1838] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#ad244a]"
               >
-                <LayoutGrid size={15} /> Closet
-              </button>
-              <button
-                type="button"
-                onClick={() => setView("list")}
-                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold ${
-                  view === "list" ? "bg-brand text-white" : "text-muted"
-                }`}
-              >
-                <List size={15} /> List
+                Add your first piece
               </button>
             </div>
-          </div>
-
-          <div className="mb-4 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setFilters({ ...filters, type: "" })}
-              className={chipClass(filters.type === "")}
-            >
-              All
-            </button>
-            {types.map((type) => (
+          ) : (
+            <div className="relative">
               <button
-                key={type}
                 type="button"
-                onClick={() => setFilters({ ...filters, type })}
-                className={chipClass(filters.type === type)}
+                onClick={() => scrollRail(-1)}
+                aria-label="Scroll wardrobe left"
+                className="absolute -left-1 top-[46%] z-20 -translate-y-1/2 rounded-full p-1 text-[#d7aab7] transition hover:text-white"
               >
-                {type}
+                <ChevronLeft size={19} />
               </button>
-            ))}
+
+              <button
+                type="button"
+                onClick={() => scrollRail(1)}
+                aria-label="Scroll wardrobe right"
+                className="absolute -right-1 top-[46%] z-20 -translate-y-1/2 rounded-full p-1 text-[#d7aab7] transition hover:text-white"
+              >
+                <ChevronRight size={19} />
+              </button>
+
+              <div
+                ref={railRef}
+                tabIndex={0}
+                onKeyDown={handleRailKey}
+                aria-label="Fashion vault rail. Use left and right arrow keys to browse."
+                className="snap-x overflow-x-auto px-7 pb-3 pt-1 [scrollbar-width:thin] [scrollbar-color:#713044_transparent] focus:outline-none"
+              >
+                <div className="relative flex min-w-max items-start justify-start gap-5 px-2 pt-1 sm:gap-7">
+                  <div className="pointer-events-none absolute left-2 right-2 top-[47px] h-px bg-gradient-to-r from-transparent via-[#b77a8a] to-transparent opacity-80" />
+
+                  {items.map((item) => {
+                    const isSelected = item.id === selectedId;
+                    const dot =
+                      (STATUS[item.status] || {}).dot || "bg-muted";
+
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        ref={(node) => {
+                          itemRefs.current[item.id] = node;
+                        }}
+                        onClick={() => selectItem(item.id)}
+                        aria-label={`${item.name}, ${item.type}`}
+                        aria-pressed={isSelected}
+                        className="group w-[88px] shrink-0 snap-center text-center sm:w-[94px]"
+                      >
+                        <div className="relative z-10 flex h-[108px] flex-col items-center">
+                          <Hanger />
+
+                          <div
+                            className={`relative -mt-2 h-[78px] w-[68px] overflow-hidden rounded-md border bg-[#2a0a12] shadow-[0_7px_18px_rgba(0,0,0,0.3)] transition duration-200 sm:h-[82px] sm:w-[72px] ${
+                              isSelected
+                                ? "border-[#f0b4c4] ring-2 ring-[#d98ca5]/60"
+                                : "border-[#784050]/70 group-hover:-translate-y-1 group-hover:border-[#d98ca5]"
+                            }`}
+                          >
+                            <ItemPhoto item={item} iconSize={24} />
+
+                            <span
+                              className={`absolute right-1 top-1 h-2 w-2 rounded-full border border-[#26070e] ${dot}`}
+                              title={(STATUS[item.status] || {}).label}
+                            />
+                          </div>
+                        </div>
+
+                        <p className="mt-1 truncate text-[10px] font-semibold text-[#f6e8ed]">
+                          {item.name}
+                        </p>
+
+                        <p className="truncate text-[9px] text-[#c3a5ad]">
+                          {item.type}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+
+        {/* WARDROBE LIST */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
+                Wardrobe List
+              </h2>
+
+              <p className="mt-1 text-xs text-[#c3a5ad]">
+                Your clothing pieces, all in one place.
+              </p>
+            </div>
+
+            <span className="text-xs text-[#c3a5ad]">
+              {items.length} {items.length === 1 ? "piece" : "pieces"}
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <input
-              name="search"
-              value={filters.search}
+          {/* SEARCH AND FILTERS */}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(180px,1fr)_auto_auto_auto]">
+            <div className="relative">
+              <Search
+                size={14}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#c3a5ad]"
+              />
+
+              <input
+                name="search"
+                value={filters.search}
+                onChange={handleFilter}
+                placeholder="Search"
+                className="w-full rounded-full border border-[#754052]/70 bg-[#21060c]/80 py-2 pl-9 pr-4 text-[11px] text-white outline-none transition placeholder:text-[#a98993] focus:border-[#d98ca5] focus:ring-1 focus:ring-[#d98ca5]/30"
+              />
+            </div>
+
+            <select
+              name="type"
+              value={filters.type}
               onChange={handleFilter}
-              placeholder="Search clothing name..."
-              className={inputClass}
-            />
+              aria-label="Filter by category"
+              className="rounded-full border border-[#754052]/70 bg-[#21060c]/80 px-3 py-2 text-[11px] text-[#f4e5ea] outline-none focus:border-[#d98ca5]"
+            >
+              <option value="">Category</option>
+
+              {types.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
+
             <input
               name="color"
               value={filters.color}
               onChange={handleFilter}
-              placeholder="Filter by color..."
-              className={inputClass}
+              placeholder="Color / Tone"
+              aria-label="Filter by color or tone"
+              className="min-w-0 rounded-full border border-[#754052]/70 bg-[#21060c]/80 px-3 py-2 text-[11px] text-white outline-none placeholder:text-[#c3a5ad] focus:border-[#d98ca5]"
             />
+
             <select
               name="status"
               value={filters.status}
               onChange={handleFilter}
-              className={inputClass}
+              aria-label="Filter by status"
+              className="rounded-full border border-[#754052]/70 bg-[#21060c]/80 px-3 py-2 text-[11px] text-[#f4e5ea] outline-none focus:border-[#d98ca5]"
             >
-              <option value="">All Statuses</option>
-              <option value="clean">Clean</option>
+              <option value="">Status</option>
+              <option value="clean">Clean & Ready</option>
               <option value="worn">Currently Worn</option>
               <option value="laundry">In Laundry</option>
             </select>
           </div>
-        </section>
 
-        {/* CLOSET VIEW */}
-        {view === "closet" && (
-          <section>
-            {loading ? (
-              <p className="p-8 text-center text-muted">Opening your closet...</p>
-            ) : items.length === 0 ? (
-              <div className="rounded-3xl border border-line bg-card/80 p-10 text-center">
-                <Shirt size={38} className="mx-auto mb-3 text-muted" />
-                <p className="font-semibold text-ink">Your closet is empty.</p>
-                <p className="mt-1 text-sm text-muted">
-                  Add a clothing item, or adjust your filters.
-                </p>
-                <button
-                  type="button"
-                  onClick={openAdd}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-hover"
-                >
-                  <Plus size={16} /> Add Clothing
-                </button>
-              </div>
-            ) : (
-              <>
-                {/* RAIL */}
-                <div className="relative rounded-3xl border border-line/70 bg-card/60 shadow-lg shadow-brand/5">
-                  <button
-                    type="button"
-                    onClick={() => scrollRail(-1)}
-                    aria-label="Scroll closet left"
-                    className="absolute left-2 top-1/2 z-20 -translate-y-1/2 rounded-full border border-line bg-card p-2 text-ink shadow-md hover:bg-brand-soft"
-                  >
-                    <ChevronLeft size={20} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollRail(1)}
-                    aria-label="Scroll closet right"
-                    className="absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-full border border-line bg-card p-2 text-ink shadow-md hover:bg-brand-soft"
-                  >
-                    <ChevronRight size={20} />
-                  </button>
-
-                  <div
-                    ref={railRef}
-                    tabIndex={0}
-                    onKeyDown={handleRailKey}
-                    aria-label="Closet rail. Use the left and right arrow keys to browse."
-                    className="snap-x overflow-x-auto px-14 pb-6 pt-5 focus:outline-none"
-                  >
-                    <div className="relative flex min-w-max gap-6 px-2 pt-5">
-                      {/* ROD */}
-                      <div className="pointer-events-none absolute left-0 right-0 top-[46px] h-2 rounded-full bg-gradient-to-b from-line to-muted/60 shadow" />
-
-                      {items.map((item) => {
-                        const isSelected = item.id === selectedId;
-                        const dot = (STATUS[item.status] || {}).dot || "bg-muted";
-
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            ref={(node) => {
-                              itemRefs.current[item.id] = node;
-                            }}
-                            onClick={() => selectItem(item.id)}
-                            aria-label={`${item.name}, ${item.type}`}
-                            aria-pressed={isSelected}
-                            className="group w-36 shrink-0 snap-center"
-                          >
-                            <div
-                              className={`flex origin-top flex-col items-center transition-transform duration-300 ${
-                                isSelected
-                                  ? "-translate-y-1"
-                                  : "group-hover:rotate-2"
-                              }`}
-                            >
-                              <Hanger />
-                              <div
-                                className={`relative -mt-1 h-44 w-32 overflow-hidden rounded-xl border bg-card shadow-md transition ${
-                                  isSelected
-                                    ? "scale-105 border-accent ring-2 ring-accent"
-                                    : "border-line"
-                                }`}
-                              >
-                                <ItemPhoto item={item} />
-                                <span
-                                  className={`absolute right-2 top-2 h-3.5 w-3.5 rounded-full border-2 border-card ${dot}`}
-                                  title={(STATUS[item.status] || {}).label}
-                                />
-                              </div>
-                            </div>
-                            <p className="mt-3 truncate text-sm font-semibold text-ink">
-                              {item.name}
-                            </p>
-                            <p className="text-xs text-muted">{item.type}</p>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                {/* DETAILS */}
-                {selected ? (
-                  <div className="mt-6 flex flex-wrap gap-6 rounded-3xl border border-line/70 bg-card/80 p-5 shadow-lg shadow-brand/5">
-                    <div className="aspect-[3/4] w-40 shrink-0 overflow-hidden rounded-2xl border border-line">
-                      <ItemPhoto item={selected} iconSize={56} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-                            {selected.type}
-                          </p>
-                          <h3 className="truncate text-2xl font-bold text-ink">
-                            {selected.name}
-                          </h3>
-                        </div>
-                        <StatusBadge status={selected.status} />
-                      </div>
-
-                      <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
-                        <div>
-                          <dt className="text-muted">Color</dt>
-                          <dd className="mt-1 flex items-center gap-2 font-medium text-ink">
-                            {colorSwatch(selected.color) && (
-                              <span
-                                className="h-4 w-4 rounded-full border border-line"
-                                style={{ background: colorSwatch(selected.color) }}
-                              />
-                            )}
-                            {selected.color}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted">Style</dt>
-                          <dd className="mt-1 font-medium text-ink">
-                            {selected.style || "—"}
-                          </dd>
-                        </div>
-                      </dl>
-
-                      <div className="mt-5 flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => openEdit(selected)}
-                          className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
-                        >
-                          <Pencil size={16} /> Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(selected)}
-                          className="flex items-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50"
-                        >
-                          <Trash2 size={16} /> Delete
-                        </button>
-                      </div>
-
-                      <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
-                        <button
-                          type="button"
-                          onClick={() => moveSelection(-1)}
-                          disabled={selectedIndex <= 0}
-                          className="flex items-center gap-1 rounded-xl border border-line bg-page px-3 py-2 text-sm font-semibold text-ink hover:bg-brand-soft disabled:opacity-40"
-                        >
-                          <ChevronLeft size={16} /> Previous
-                        </button>
-                        <span className="text-sm text-muted">
-                          {selectedIndex + 1} of {items.length}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => moveSelection(1)}
-                          disabled={selectedIndex >= items.length - 1}
-                          className="flex items-center gap-1 rounded-xl border border-line bg-page px-3 py-2 text-sm font-semibold text-ink hover:bg-brand-soft disabled:opacity-40"
-                        >
-                          Next <ChevronRight size={16} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="mt-4 text-center text-sm text-muted">
-                    Tap a hanger to see the details. Slide the rail or use the
-                    arrows to browse your closet.
-                  </p>
-                )}
-              </>
-            )}
-          </section>
-        )}
-
-        {/* LIST VIEW */}
-        {view === "list" && (
-          <section className="overflow-hidden rounded-2xl border border-line/70 bg-card/80 shadow-lg shadow-brand/5 backdrop-blur-xl">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-5">
-              <div>
-                <h2 className="text-xl font-bold text-ink">Clothing Collection</h2>
-                <p className="mt-1 text-sm text-muted">
-                  Manage and update your wardrobe items.
-                </p>
-              </div>
-
-              <span className="rounded-full bg-brand-soft px-4 py-2 text-sm font-semibold text-accent">
-                {items.length} items
-              </span>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[750px] text-left">
-                <thead className="bg-brand-soft text-head">
-                  <tr>
-                    <th className="px-6 py-4 text-sm font-bold">Item</th>
-                    <th className="px-6 py-4 text-sm font-bold">Type</th>
-                    <th className="px-6 py-4 text-sm font-bold">Color</th>
-                    <th className="px-6 py-4 text-sm font-bold">Style</th>
-                    <th className="px-6 py-4 text-sm font-bold">Status</th>
-                    <th className="px-6 py-4 text-sm font-bold">Actions</th>
+          {/* COMPACT TABLE */}
+<div className="glass-table-wrap">
+  <div className="overflow-x-auto">
+    <table className="glass-table min-w-[690px] text-left">
+                <thead>
+                  <tr className="border-b border-[#713044]/60 bg-[#3a0b17]/65 text-[9px] uppercase tracking-[0.12em] text-[#e3c4cd]">
+                    <th className="px-5 py-3 font-semibold">Piece</th>
+                    <th className="px-3 py-3 font-semibold">Category</th>
+                    <th className="px-3 py-3 font-semibold">Color / Tone</th>
+                    <th className="px-3 py-3 font-semibold">Status</th>
+                    <th className="px-3 py-3 text-center font-semibold">
+                      Wear Count
+                    </th>
+                    <th className="px-4 py-3 text-center font-semibold">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-line">
+                <tbody className="divide-y divide-[#713044]/35">
                   {loading && (
                     <tr>
-                      <td colSpan="6" className="px-6 py-10 text-center text-muted">
+                      <td
+                        colSpan="6"
+                        className="px-5 py-10 text-center text-xs text-[#c3a5ad]"
+                      >
                         Loading wardrobe...
                       </td>
                     </tr>
@@ -922,13 +886,18 @@ export default function WardrobePage() {
 
                   {!loading && items.length === 0 && (
                     <tr>
-                      <td colSpan="6" className="px-6 py-12 text-center">
-                        <Shirt size={36} className="mx-auto mb-3 text-muted" />
-                        <p className="font-semibold text-ink">
-                          No clothing items found.
+                      <td colSpan="6" className="px-5 py-12 text-center">
+                        <Shirt
+                          size={30}
+                          className="mx-auto mb-2 text-[#d98ca5]"
+                        />
+
+                        <p className="text-sm font-semibold text-white">
+                          No pieces found.
                         </p>
-                        <p className="mt-1 text-sm text-muted">
-                          Add your first clothing item or adjust your filters.
+
+                        <p className="mt-1 text-xs text-[#c3a5ad]">
+                          Try another search or add a clothing item.
                         </p>
                       </td>
                     </tr>
@@ -938,39 +907,78 @@ export default function WardrobePage() {
                     items.map((item) => (
                       <tr
                         key={item.id}
-                        className="bg-card transition-colors hover:bg-brand-soft/40"
+                        className={`transition-colors hover:bg-[#4a1221]/45 ${
+                          selectedId === item.id
+                            ? "bg-[#4a1221]/40"
+                            : ""
+                        }`}
                       >
-                        <td className="px-6 py-3">
+                        <td className="px-5 py-2.5">
                           <div className="flex items-center gap-3">
-                            <div className="h-12 w-10 shrink-0 overflow-hidden rounded-lg border border-line">
-                              <ItemPhoto item={item} iconSize={18} />
+                            <div className="h-9 w-8 shrink-0 overflow-hidden rounded-md border border-[#754052]/60 bg-[#2a0a12]">
+                              <ItemPhoto item={item} iconSize={16} />
                             </div>
-                            <span className="font-semibold text-ink">{item.name}</span>
+
+                            <span className="max-w-[170px] truncate text-[11px] font-semibold text-[#f8edf0]">
+                              {item.name}
+                            </span>
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-ink">{item.type}</td>
-                        <td className="px-6 py-4 text-ink">{item.color}</td>
-                        <td className="px-6 py-4 text-muted">{item.style || "—"}</td>
-                        <td className="px-6 py-4">
+
+                        <td className="px-3 py-2.5 text-[10px] text-[#ead8de]">
+                          {item.type}
+                        </td>
+
+                        <td className="px-3 py-2.5 text-[10px] text-[#ead8de]">
+                          <span className="flex items-center gap-2">
+                            {colorSwatch(item.color) && (
+                              <span
+                                className="h-2.5 w-2.5 shrink-0 rounded-full border border-white/20"
+                                style={{
+                                  background: colorSwatch(item.color),
+                                }}
+                              />
+                            )}
+
+                            {item.color}
+                          </span>
+                        </td>
+
+                        <td className="px-3 py-2.5">
                           <StatusBadge status={item.status} />
                         </td>
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-2">
+
+                        <td className="px-3 py-2.5 text-center text-[10px] text-[#ead8de]">
+                          {item.wear_count ??
+                            item.wearCount ??
+                            item.times_worn ??
+                            "—"}
+                        </td>
+
+                        <td className="px-4 py-2.5">
+                          <div className="flex items-center justify-center gap-3 text-[10px]">
+                            <button
+                              type="button"
+                              onClick={() => selectItem(item.id)}
+                              className="text-[#e8b3c2] transition hover:text-white hover:underline"
+                            >
+                              View
+                            </button>
+
                             <button
                               type="button"
                               onClick={() => openEdit(item)}
-                              title="Edit item"
-                              className="rounded-lg border border-line bg-brand-soft p-2 text-accent transition hover:bg-brand hover:text-white"
+                              className="text-[#e8b3c2] transition hover:text-white hover:underline"
                             >
-                              <Pencil size={16} />
+                              Edit
                             </button>
+
                             <button
                               type="button"
                               onClick={() => handleDelete(item)}
-                              title="Delete item"
-                              className="rounded-lg border border-line bg-card p-2 text-rose-600 transition hover:border-rose-300 hover:bg-rose-50"
+                              className="text-[#d78b9e] transition hover:text-white hover:underline"
                             >
-                              <Trash2 size={16} />
+                              Delete
                             </button>
                           </div>
                         </td>
@@ -979,14 +987,41 @@ export default function WardrobePage() {
                 </tbody>
               </table>
             </div>
+          </div>
 
-            <div className="border-t border-line bg-brand-soft/30 px-6 py-3">
-              <p className="text-xs text-muted">
-                Keep your clothing statuses updated to plan your outfits better.
-              </p>
+          {/* SELECTED PIECE DETAILS */}
+          {selected && (
+            <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#713044]/60 bg-[#26070e]/80 p-4 shadow-lg">
+              <div className="h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-[#754052]/60">
+                <ItemPhoto item={selected} />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#d98ca5]">
+                  {selected.type}
+                </p>
+
+                <h3 className="truncate text-lg font-bold text-white">
+                  {selected.name}
+                </h3>
+
+                <p className="text-xs text-[#c3a5ad]">
+                  {selected.color} · {selected.style || "No style specified"}
+                </p>
+              </div>
+
+              <StatusBadge status={selected.status} />
+
+              <button
+                type="button"
+                onClick={() => openEdit(selected)}
+                className="rounded-full border border-[#9a5267]/70 px-4 py-2 text-xs font-semibold text-[#f4dce3] transition hover:bg-[#4a1221]"
+              >
+                Edit piece
+              </button>
             </div>
-          </section>
-        )}
+          )}
+        </section>
       </div>
 
       {/* ADD / EDIT MODAL */}
@@ -1009,10 +1044,12 @@ export default function WardrobePage() {
               <div className="rounded-xl bg-brand-soft p-3 text-accent">
                 {editing ? <Pencil size={22} /> : <Plus size={22} />}
               </div>
+
               <div>
                 <h2 className="text-xl font-bold text-ink">
                   {editing ? "Edit Clothing Item" : "Add Clothing Item"}
                 </h2>
+
                 <p className="text-sm text-muted">
                   {editing
                     ? "Update the details, photo, or laundry status."
@@ -1047,6 +1084,7 @@ export default function WardrobePage() {
                   <label className="mb-2 block text-sm font-medium text-ink">
                     Clothing Name *
                   </label>
+
                   <input
                     name="name"
                     value={form.name}
@@ -1061,6 +1099,7 @@ export default function WardrobePage() {
                   <label className="mb-2 block text-sm font-medium text-ink">
                     Type *
                   </label>
+
                   <select
                     name="type"
                     value={form.type}
@@ -1068,6 +1107,7 @@ export default function WardrobePage() {
                     className={inputClass}
                   >
                     <option value="">Select type</option>
+
                     {types.map((type) => (
                       <option key={type} value={type}>
                         {type}
@@ -1080,6 +1120,7 @@ export default function WardrobePage() {
                   <label className="mb-2 block text-sm font-medium text-ink">
                     Color *
                   </label>
+
                   <input
                     name="color"
                     value={form.color}
@@ -1094,6 +1135,7 @@ export default function WardrobePage() {
                   <label className="mb-2 block text-sm font-medium text-ink">
                     Style
                   </label>
+
                   <select
                     name="style"
                     value={form.style}
@@ -1101,6 +1143,7 @@ export default function WardrobePage() {
                     className={inputClass}
                   >
                     <option value="">Select style</option>
+
                     {styles.map((style) => (
                       <option key={style} value={style}>
                         {style}
@@ -1113,6 +1156,7 @@ export default function WardrobePage() {
                   <label className="mb-2 block text-sm font-medium text-ink">
                     Laundry Status
                   </label>
+
                   <select
                     name="status"
                     value={form.status}
@@ -1134,8 +1178,14 @@ export default function WardrobePage() {
                 className="flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
               >
                 {editing ? <RefreshCw size={18} /> : <Plus size={18} />}
-                {saving ? "Saving..." : editing ? "Update Item" : "Add Item"}
+
+                {saving
+                  ? "Saving..."
+                  : editing
+                    ? "Update Item"
+                    : "Add Item"}
               </button>
+
               <button
                 type="button"
                 onClick={closeForm}
