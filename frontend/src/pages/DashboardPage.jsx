@@ -19,7 +19,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { getDashboard, getWeather, getItems } from "../services/api";
 import { getWeatherOutfit } from "../utils/weatherOutfit";
-import SlayDayLogo from "../components/SlayDayLogo";
+import logo from "../assets/Glossy_Cherry_SlayDay_Wordmark.png";
 
 const statusLabels = {
   clean: "Clean",
@@ -425,14 +425,20 @@ export default function DashboardPage() {
           </Panel>
         </section>
       </div>
-
+     
       {/* Footer */}
-      <footer className="relative mt-auto flex items-center justify-between border-t border-white/[0.08] px-5 py-2.5 sm:px-8 lg:px-10">
-        <SlayDayLogo size={17} className="h-5 w-auto opacity-90" />
+      <footer className="relative mt-auto border-t border-white/10 bg-[#24040A]/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+          <img
+            src={logo}
+            alt="SlayDay"
+            className="h-10 w-auto object-contain"
+          />
 
-        <p className="text-[8px] text-[#8f737a]">
-          © 2026 SlayDay. All rights reserved.
-        </p>
+          <p className="text-[10px] text-white/60">
+            © {new Date().getFullYear()} SlayDay. All rights reserved.
+          </p>
+        </div>
       </footer>
     </main>
   );

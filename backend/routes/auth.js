@@ -96,5 +96,44 @@ router.get("/me", auth, async (req, res) => {
     res.status(500).json({ message: "Unable to retrieve user" });
   }
 });
+// CHANGE PASSWORD: POST /api/auth/change-password
+router.post("/change-password", auth, async (req, res) => {
+  try {
+    const current = String(req.body.current_password ?? "");
+    const next = String(req.body.new_password ?? "");
+
+    if (next.length < 8) {
+      return res.status(400).json({ message: "Password must be at least 8 characters" });
+    }
+    if (Buffer.byteLength(next) > 72) {
+      return res.status(400).json({ message: "Password is too long (max 72 characters)" });
+    }
+
+    const [users] = await db.execute(
+      "SELECT password_hash FROM users WHERE id = ?",
+      [req.user.id]
+    );
+    if (!users.length) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const valid = await bcrypt.compare(current, users[0].password_hash);
+    if (!valid) {
+      return res.status(400).json({ message: "Current password is incorrect" });
+    }
+
+    const hash = await bcrypt.hash(next, 10);
+    await db.execute("UPDATE users SET password_hash = ? WHERE id = ?", [
+      hash,
+      req.user.id,
+    ]);
+
+    res.json({ message: "Password updated" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Unable to change password" });
+  }
+});
 
 module.exports = router;
+

@@ -1,7 +1,6 @@
-
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { LogOut, Menu, X } from "lucide-react";
+import { LogOut, Menu, X, Settings } from "lucide-react";
 
 import logo from "../assets/Glossy_Cherry_SlayDay_Wordmark.png";
 import { useAuth } from "../context/AuthContext";
@@ -13,7 +12,7 @@ const navItems = [
   { label: "Outfit History", to: "/history" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ onOpenSettings }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -30,6 +29,11 @@ export default function Navbar() {
         ? "bg-white/15 font-semibold text-white shadow-lg"
         : "text-[#e0bdc7] hover:bg-white/10 hover:text-white"
     }`;
+
+  const handleSettings = () => {
+    setMenuOpen(false);
+    onOpenSettings?.();
+  };
 
   return (
     <header className="glass-navbar sticky top-0 z-50 text-white">
@@ -61,6 +65,14 @@ export default function Navbar() {
                 {item.label}
               </NavLink>
             ))}
+
+            <button
+              type="button"
+              onClick={handleSettings}
+              className="whitespace-nowrap rounded-full px-4 py-2 text-xs text-[#e0bdc7] transition hover:bg-white/10 hover:text-white"
+            >
+              Settings
+            </button>
           </nav>
         )}
 
@@ -114,6 +126,15 @@ export default function Navbar() {
                 {item.label}
               </NavLink>
             ))}
+
+            <button
+              type="button"
+              onClick={handleSettings}
+              className="flex items-center gap-3 rounded-full px-4 py-3 text-left text-xs font-semibold text-white transition hover:bg-white/10"
+            >
+              <Settings size={16} />
+              Settings
+            </button>
           </div>
         </nav>
       )}

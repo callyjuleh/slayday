@@ -1,213 +1,646 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
 import {
-  Plus,
-  Clock,
-  MoreHorizontal,
-  Check,
-  X,
-  Sparkles,
-  ArrowRight,
-  AlertTriangle,
-  Pencil,
-  Trash2,
-  RefreshCw,
-  CalendarDays,
+  Clock, MoreHorizontal, Check, X, Sparkles, Trash2, CalendarDays,
+  Shirt, Cloud, Plus, Minus, RotateCw, RotateCcw, MoveUp, MoveDown
 } from "lucide-react";
 import {
-  getSchedules,
-  createSchedule,
-  updateSchedule,
-  markScheduleWorn,
-  deleteSchedule,
-  getOutfits,
-  createOutfit,
-  deleteOutfit,
-  getItems,
-  getWeather,
+  getSchedules, createSchedule, markScheduleWorn, deleteSchedule,
+  getOutfits, createOutfit, getItems, getWeather, imageUrl
 } from "../services/api";
 import { getWeatherOutfit, ACTIVITIES } from "../utils/weatherOutfit";
 import WeatherIcon from "../components/WeatherIcon";
 
-// Gagamitin kapag wala pang forecast para sa napiling petsa
-const NEUTRAL_DAY = { max: 29, min: 25, rainChance: 0, rainy: false };
+const NEUTRAL_DAY = {
+  max: 29,
+  min: 25,
+  rainChance: 0,
+  rainy: false,
+  condition: "Partly cloudy",
+  code: 2
+};
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-page px-4 py-3 text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-brand/20";
+  "w-full rounded-xl border border-[#754052]/70 bg-[#24070E] px-4 py-3 text-sm text-white outline-none focus:border-[#d99aaa]";
 
-/* ---------- DATE HELPERS ---------- */
-function toDateStr(d) {
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${month}-${day}`;
-}
+const headingFont = "font-['Montserrat']";
 
-function todayStr() {
-  return toDateStr(new Date());
-}
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 
-function addDays(n) {
+const addDays = (n) => {
   const d = new Date();
   d.setDate(d.getDate() + n);
-  return toDateStr(d);
-}
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 
-function dateBadge(dateStr) {
-  const d = new Date(dateStr + "T00:00:00");
+const dateBadge = (value) => {
+  const d = new Date(`${value}T00:00:00`);
   return {
-    dow: d.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase(),
     day: d.getDate(),
+    dow: d.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase()
   };
-}
+};
 
-function formatShort(dateStr) {
-  return new Date(dateStr + "T00:00:00").toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
-}
+const formatTime = (value) => {
+  if (!value) return "";
+  const [h, m] = value.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+};
 
-function formatTime(time) {
-  if (!time) return "";
-  const [h, m] = time.split(":").map(Number);
-  const suffix = h >= 12 ? "PM" : "AM";
-  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${suffix}`;
-}
+const getImage = (item) =>
+  item?.image_url ? imageUrl(item.image_url) : null;
 
-/* ---------- SMALL COMPONENTS ---------- */
-// Placeholder hanggang may photo feature na
-function OutfitThumb({ items }) {
+/* ----------------------------------
+   2D OUTFIT STYLING BOARD
+----------------------------------- */
+
+function OutfitCanvas({ items = [], initialItems = [] }) {
+  const [layers, setLayers] = useState(() =>
+    initialItems.map((item, index) => ({
+      id: `${item.id}-${index}-${Date.now()}`,
+      item,
+      x: 30 + (index % 3) * 110,
+      y: 35 + Math.floor(index / 3) * 100,
+      width: 125,
+      rotation: 0
+    }))
+  );
+
+  const [selectedId, setSelectedId] = useState(null);
+  const [dragging, setDragging] = useState(null);
+
+  const selectedLayer = layers.find((layer) => layer.id === selectedId);
+
+  function addItem(item) {
+    if (!getImage(item)) return;
+
+    const newLayer = {
+      id: `${item.id}-${Date.now()}-${Math.random()}`,
+      item,
+      x: 35 + (layers.length % 4) * 35,
+      y: 35 + (layers.length % 4) * 30,
+      width: 125,
+      rotation: 0
+    };
+
+    setLayers((current) => [...current, newLayer]);
+    setSelectedId(newLayer.id);
+  }
+
+  function updateSelected(updates) {
+    setLayers((current) =>
+      current.map((layer) =>
+        layer.id === selectedId ? { ...layer, ...updates } : layer
+      )
+    );
+  }
+
+  function removeSelected() {
+    setLayers((current) =>
+      current.filter((layer) => layer.id !== selectedId)
+    );
+    setSelectedId(null);
+  }
+
+  function moveLayer(direction) {
+    setLayers((current) => {
+      const index = current.findIndex((layer) => layer.id === selectedId);
+      if (index < 0) return current;
+
+      const next = [...current];
+      const target = direction === "front" ? index + 1 : index - 1;
+
+      if (target < 0 || target >= next.length) return current;
+
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
+  function startDrag(event, layer) {
+    if (event.button !== 0) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    setSelectedId(layer.id);
+
+    setDragging({
+      id: layer.id,
+      startX: event.clientX,
+      startY: event.clientY,
+      originalX: layer.x,
+      originalY: layer.y
+    });
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function dragMove(event) {
+    if (!dragging) return;
+
+    const dx = event.clientX - dragging.startX;
+    const dy = event.clientY - dragging.startY;
+
+    setLayers((current) =>
+      current.map((layer) =>
+        layer.id === dragging.id
+          ? {
+              ...layer,
+              x: Math.max(0, dragging.originalX + dx),
+              y: Math.max(0, dragging.originalY + dy)
+            }
+          : layer
+      )
+    );
+  }
+
+  function stopDrag() {
+    setDragging(null);
+  }
+
   return (
-    <div className="grid h-20 w-20 shrink-0 grid-cols-2 gap-1 overflow-hidden rounded-2xl bg-brand-soft p-1">
-      {items.slice(0, 4).map((item) => (
-        <div
-          key={item.id}
-          className="flex items-center justify-center rounded-lg bg-card text-[10px] font-bold uppercase text-accent"
-        >
-          {item.type.slice(0, 3)}
+    <section className="rounded-[24px] border border-[#713044]/60 bg-[#24070E]/65 p-5 shadow-[inset_0_3px_16px_rgba(0,0,0,0.55),0_16px_35px_rgba(0,0,0,0.22)] md:p-7">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 className={`${headingFont} text-lg font-bold text-white`}>
+          Style your look
+        </h2>
+
+        <span className="rounded-full border border-[#754052]/70 bg-[#521014]/40 px-3 py-1.5 text-[10px] text-[#f4dce3]">
+          {layers.length} {layers.length === 1 ? "piece" : "pieces"}
+        </span>
+      </div>
+
+      <div
+        className="relative min-h-[430px] w-full overflow-hidden rounded-2xl border border-[#754052]/60 bg-[#21060c]/75"
+        onPointerMove={dragMove}
+        onPointerUp={stopDrag}
+        onPointerCancel={stopDrag}
+        onClick={() => setSelectedId(null)}
+      >
+        {layers.length === 0 && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <Shirt size={30} className="text-[#d99aaa]" />
+          </div>
+        )}
+
+        {layers.map((layer, index) => {
+          const src = getImage(layer.item);
+          const isSelected = selectedId === layer.id;
+
+          return (
+            <div
+              key={layer.id}
+              onPointerDown={(event) => startDrag(event, layer)}
+              onClick={(event) => {
+                event.stopPropagation();
+                setSelectedId(layer.id);
+              }}
+              className={`absolute cursor-grab touch-none select-none active:cursor-grabbing ${
+                isSelected
+                  ? "rounded-xl outline outline-2 outline-[#d99aaa] outline-offset-2"
+                  : ""
+              }`}
+              style={{
+                left: layer.x,
+                top: layer.y,
+                width: layer.width,
+                zIndex: index + 1,
+                transform: `rotate(${layer.rotation}deg)`
+              }}
+            >
+              <img
+                src={src}
+                alt={layer.item.name}
+                draggable="false"
+                className="pointer-events-none h-auto max-h-[190px] w-full rounded-lg object-contain drop-shadow-lg"
+              />
+
+              {isSelected && (
+                <div className="pointer-events-none absolute -bottom-6 left-0 right-0 truncate text-center text-[9px] font-semibold text-white">
+                  {layer.item.name}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {selectedLayer && (
+        <div className="mt-4 rounded-xl border border-[#754052]/60 bg-[#300811]/60 p-3">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <p className="min-w-0 truncate text-xs font-semibold text-white">
+              {selectedLayer.item.name}
+            </p>
+
+            <button
+              type="button"
+              onClick={removeSelected}
+              className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-[10px] text-[#e5a4b5] hover:bg-white/10"
+            >
+              <Trash2 size={13} />
+              Remove
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                updateSelected({
+                  width: Math.max(65, selectedLayer.width - 10)
+                })
+              }
+              className="rounded-lg border border-[#754052]/70 p-2 text-[#f4dce3] hover:bg-white/10"
+              title="Make smaller"
+            >
+              <Minus size={14} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                updateSelected({
+                  width: Math.min(230, selectedLayer.width + 10)
+                })
+              }
+              className="rounded-lg border border-[#754052]/70 p-2 text-[#f4dce3] hover:bg-white/10"
+              title="Make bigger"
+            >
+              <Plus size={14} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                updateSelected({
+                  rotation: selectedLayer.rotation - 15
+                })
+              }
+              className="rounded-lg border border-[#754052]/70 p-2 text-[#f4dce3] hover:bg-white/10"
+              title="Rotate left"
+            >
+              <RotateCcw size={14} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                updateSelected({
+                  rotation: selectedLayer.rotation + 15
+                })
+              }
+              className="rounded-lg border border-[#754052]/70 p-2 text-[#f4dce3] hover:bg-white/10"
+              title="Rotate right"
+            >
+              <RotateCw size={14} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => moveLayer("front")}
+              className="flex items-center gap-1 rounded-lg border border-[#754052]/70 px-3 py-2 text-[10px] text-[#f4dce3] hover:bg-white/10"
+            >
+              <MoveUp size={13} />
+              Forward
+            </button>
+
+            <button
+              type="button"
+              onClick={() => moveLayer("back")}
+              className="flex items-center gap-1 rounded-lg border border-[#754052]/70 px-3 py-2 text-[10px] text-[#f4dce3] hover:bg-white/10"
+            >
+              <MoveDown size={13} />
+              Backward
+            </button>
+          </div>
         </div>
-      ))}
+      )}
+
+      <div className="mt-5">
+        <h3 className="mb-3 text-sm font-bold text-white">
+          Your wardrobe
+        </h3>
+
+        {items.filter((item) => getImage(item)).length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[#754052]/70 p-5 text-center">
+            <Shirt size={22} className="mx-auto text-[#d99aaa]" />
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
+            {items.filter((item) => getImage(item)).map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                onClick={() => addItem(item)}
+                className="group overflow-hidden rounded-xl border border-[#754052]/60 bg-[#300811]/60 text-left transition hover:border-[#d99aaa] hover:bg-[#521014]/60"
+              >
+                <div className="flex h-24 items-center justify-center overflow-hidden p-2">
+                  <img
+                    src={getImage(item)}
+                    alt={item.name}
+                    className="h-full w-full object-contain transition group-hover:scale-105"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-1 px-2 pb-2">
+                  <span className="truncate text-[9px] text-[#f4dce3]">
+                    {item.name}
+                  </span>
+                  <Plus size={12} className="shrink-0 text-[#d99aaa]" />
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------
+   WEATHER FORECAST
+----------------------------------- */
+
+function ForecastCard({ forecast, loading, location }) {
+  if (loading) {
+    return (
+      <div className="rounded-2xl border border-[#8d4a5d]/55 bg-[#521014]/35 p-4 text-xs text-[#d7bbc3]">
+        <Cloud size={18} className="mb-2 text-[#d99aaa]" />
+        Fetching live weather forecast...
+      </div>
+    );
+  }
+
+  if (!forecast) {
+    return (
+      <div className="rounded-2xl border border-[#8d4a5d]/55 bg-[#521014]/35 p-4 text-xs text-[#e5a4b5]">
+        Weather forecast is currently unavailable. Please try again later.
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#8d4a5d]/55 bg-[#521014]/35 p-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#7d2942]/55 text-[#f4dce3]">
+          <WeatherIcon code={forecast.code} size={23} />
+        </div>
+
+        <div className="min-w-0">
+          <p className="text-[9px] uppercase tracking-wider text-[#d6a9b6]">
+            Live weather forecast
+            {location?.name ? ` · ${location.name}` : ""}
+          </p>
+
+          <p className="text-sm font-semibold text-white">
+            {forecast.condition}
+          </p>
+
+          <p className="mt-1 text-[10px] text-[#d7bbc3]">
+            {forecast.rainChance > 0
+              ? `${forecast.rainChance}% chance of rain`
+              : "No rain expected"}
+          </p>
+
+          <p className="mt-1 text-[10px] text-[#d7bbc3]">
+            Low: {forecast.min}°C
+          </p>
+        </div>
+      </div>
+
+      <p className="shrink-0 text-2xl font-extrabold text-white">
+        {forecast.max}°C
+      </p>
     </div>
   );
 }
 
-function ForecastLine({ forecast }) {
-  if (!forecast) {
-    return (
-      <p className="mt-2 text-xs text-muted">
-        No forecast for this date yet (forecast covers the next 5 days).
-      </p>
-    );
-  }
+/* ----------------------------------
+   RECOMMENDATION MODAL
+----------------------------------- */
+
+function RecommendationModal({
+  result, forecast, weatherLoading, location,
+  onClose, onSave, onSchedule, saving
+}) {
+  if (!result) return null;
+
+  const picks = result.outfit.picks.filter((p) => p.item);
+
   return (
-    <p className="mt-2 flex items-center gap-2 text-xs text-muted">
-      <WeatherIcon code={forecast.code} size={16} className="text-accent" />
-      {forecast.condition}, {forecast.max}°/{forecast.min}°C · Rain{" "}
-      {forecast.rainChance}%
-    </p>
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+      <div className="relative max-h-[92vh] w-full max-w-[530px] overflow-y-auto rounded-[24px] border border-[#8c4659]/70 bg-gradient-to-b from-[#3a0912] to-[#24040a] p-5 shadow-[inset_0_2px_18px_rgba(0,0,0,.45),0_25px_70px_rgba(0,0,0,.55)] md:p-6">
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-5 top-5 rounded-full border border-[#a96b7d]/50 p-2 text-[#f4dce3] hover:bg-white/10"
+        >
+          <X size={17} />
+        </button>
+
+        <h2 className={`${headingFont} pr-12 text-xl font-extrabold text-white md:text-2xl`}>
+          Outfit Recommendations
+        </h2>
+
+        <div className="mt-5">
+          <ForecastCard
+            forecast={forecast}
+            loading={weatherLoading}
+            location={location}
+          />
+        </div>
+
+        <h3 className="mb-2 mt-5 text-sm font-bold text-white">
+          Your recommended look
+        </h3>
+
+        <div className="divide-y divide-[#6e293b]/40 rounded-xl bg-[#300811]/35 px-2">
+          {picks.map(({ type, item }) => (
+            <div
+              key={`${type}-${item.id}`}
+              className="flex items-center justify-between gap-3 py-3"
+            >
+              <p className="truncate text-xs font-semibold text-[#fff4f6]">
+                {item.name}
+              </p>
+
+              <span className="shrink-0 rounded-full bg-[#713044]/55 px-3 py-1 text-[9px] uppercase text-[#f1dce2]">
+                {type}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {result.outfit.tip && (
+          <p className="mt-3 text-[10px] leading-relaxed text-[#d5b7c0]">
+            {result.outfit.tip}
+          </p>
+        )}
+
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <button
+            onClick={onClose}
+            className="rounded-full border border-[#9b6172]/60 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/10"
+          >
+            Not now
+          </button>
+
+          <button
+            onClick={onSave}
+            disabled={saving || picks.length < 2}
+            className="rounded-full bg-[#8f2947] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#a83a59] disabled:opacity-50"
+          >
+            {saving ? "Saving..." : "Save outfit"}
+          </button>
+
+          <button
+            onClick={onSchedule}
+            disabled={saving || picks.length < 2}
+            className="rounded-full border border-[#b77a8a]/70 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/10 disabled:opacity-50"
+          >
+            Schedule your fit
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
-function ScheduleCard({
-  schedule,
-  today,
-  forecast,
-  menuOpen,
-  onToggleMenu,
-  onEdit,
-  onWorn,
-  onDelete,
-}) {
-  const badge = dateBadge(schedule.schedule_date);
-  const isToday = schedule.schedule_date === today;
-  const overdue = schedule.schedule_date < today;
-  const unavailable = schedule.items.filter((i) => i.status !== "clean");
-  const details = [schedule.activity, formatTime(schedule.schedule_time)]
-    .filter(Boolean)
-    .join(" · ");
+/* ----------------------------------
+   SCHEDULE MODAL
+----------------------------------- */
+
+function ScheduleRecommendationModal({ onClose, onConfirm, saving }) {
+  const [date, setDate] = useState(addDays(1));
+  const [time, setTime] = useState("");
+  const [activity, setActivity] = useState(
+    Object.keys(ACTIVITIES)[0] || "Casual"
+  );
 
   return (
-    <article className="relative flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-card/80 p-4 pr-12 shadow-sm">
-      <div
-        className={`flex h-20 w-16 shrink-0 flex-col items-center justify-center rounded-2xl ${
-          isToday ? "bg-brand text-white" : "bg-brand-soft text-accent"
-        }`}
-      >
-        <span className="text-[11px] font-bold tracking-wider">{badge.dow}</span>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-sm rounded-3xl border border-[#8c4659]/70 bg-gradient-to-b from-[#3a0912] to-[#24040a] p-6 shadow-2xl">
+        <div className="mb-5 flex items-center justify-between">
+          <h3 className="text-lg font-bold text-white">
+            Schedule your fit
+          </h3>
+          <button
+            onClick={onClose}
+            className="rounded-full border border-white/20 p-2 text-white"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <label className="mb-2 block text-xs text-[#e5cbd2]">Date</label>
+        <input
+          type="date"
+          min={todayStr()}
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          className={`${inputClass} mb-4`}
+        />
+
+        <label className="mb-2 block text-xs text-[#e5cbd2]">
+          Time (optional)
+        </label>
+        <input
+          type="time"
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+          className={`${inputClass} mb-4`}
+        />
+
+        <label className="mb-2 block text-xs text-[#e5cbd2]">
+          Activity
+        </label>
+        <select
+          value={activity}
+          onChange={(e) => setActivity(e.target.value)}
+          className={`${inputClass} mb-5`}
+        >
+          {Object.keys(ACTIVITIES).map((name) => (
+            <option key={name} value={name}>{name}</option>
+          ))}
+        </select>
+
+        <button
+          disabled={saving || !date}
+          onClick={() => onConfirm({ date, time, activity })}
+          className="w-full rounded-xl bg-[#8f2947] px-4 py-3 text-sm font-bold text-white hover:bg-[#a83a59] disabled:opacity-50"
+        >
+          {saving ? "Scheduling..." : "Confirm schedule"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ----------------------------------
+   SCHEDULE CARD
+----------------------------------- */
+
+function ScheduleCard({
+  schedule, today, menuOpen, onToggleMenu, onWorn, onDelete
+}) {
+  const badge = dateBadge(schedule.schedule_date);
+  const overdue = schedule.schedule_date < today;
+
+  const details = [
+    schedule.activity,
+    formatTime(schedule.schedule_time)
+  ].filter(Boolean).join(" · ");
+
+  return (
+    <article className="relative flex items-center gap-4 rounded-2xl border border-[#713044]/55 bg-[#24070E]/65 p-4 pr-12 shadow-[inset_0_2px_12px_rgba(0,0,0,.3)]">
+      <div className="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-[#521014]/70 text-white">
+        <span className="text-[9px] font-bold">{badge.dow}</span>
         <span className="text-2xl font-bold">{badge.day}</span>
       </div>
 
-      <OutfitThumb items={schedule.items} />
-
       <div className="min-w-0 flex-1">
-        <h3 className="truncate text-lg font-semibold text-ink">
+        <h3 className="truncate text-sm font-semibold text-white">
           {schedule.outfit_name}
         </h3>
 
-        <p className="mt-1 flex items-center gap-1 text-sm text-muted">
-          <Clock size={14} />
+        <p className="mt-1 flex items-center gap-1 text-xs text-[#c3a5ad]">
+          <Clock size={13} />
           {details || "No activity set"}
         </p>
 
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold ${
-              overdue
-                ? "border-status-laundry bg-card text-status-laundry-text"
-                : "border-line bg-brand-soft text-accent"
-            }`}
-          >
-            {overdue ? "Past date" : "Planned"}
-            <Check size={13} />
-          </span>
-
-          {forecast && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-line bg-card px-3 py-1 text-xs text-muted">
-              <WeatherIcon code={forecast.code} size={14} className="text-accent" />
-              {forecast.max}°/{forecast.min}° · Rain {forecast.rainChance}%
-            </span>
-          )}
-
-          {unavailable.length > 0 && (
-            <span className="inline-flex items-center gap-1 text-xs text-status-laundry-text">
-              <AlertTriangle size={13} />
-              {unavailable.length} piece{unavailable.length > 1 ? "s" : ""} not
-              clean
-            </span>
-          )}
-        </div>
+        <span className="mt-2 inline-flex rounded-full border border-[#9a5267]/60 px-2.5 py-1 text-[9px] text-[#f0dce2]">
+          {overdue ? "Past date" : "Planned"}
+        </span>
       </div>
 
       <button
-        type="button"
         onClick={onToggleMenu}
         aria-label="More actions"
-        className="absolute right-3 top-3 rounded-lg p-2 text-muted hover:bg-brand-soft"
+        className="absolute right-3 top-3 rounded-lg p-2 text-[#d7b5bf] hover:bg-white/10"
       >
-        <MoreHorizontal size={20} />
+        <MoreHorizontal size={18} />
       </button>
 
       {menuOpen && (
-        <div className="absolute right-3 top-12 z-20 w-48 overflow-hidden rounded-xl border border-line bg-card shadow-lg">
+        <div className="absolute right-3 top-11 z-20 w-44 overflow-hidden rounded-xl border border-[#713044] bg-[#300811] shadow-xl">
           <button
-            type="button"
-            onClick={onEdit}
-            className="flex w-full items-center gap-2 px-4 py-3 text-sm text-ink hover:bg-brand-soft"
-          >
-            <Pencil size={15} /> Edit plan
-          </button>
-          <button
-            type="button"
             onClick={onWorn}
-            className="flex w-full items-center gap-2 px-4 py-3 text-sm text-ink hover:bg-brand-soft"
+            className="flex w-full items-center gap-2 px-4 py-3 text-left text-xs text-white hover:bg-white/10"
           >
-            <Check size={15} /> Mark as worn
+            <Check size={14} />
+            Mark as worn
           </button>
+
           <button
-            type="button"
             onClick={onDelete}
-            className="flex w-full items-center gap-2 px-4 py-3 text-sm text-brand hover:bg-brand-soft"
+            className="flex w-full items-center gap-2 px-4 py-3 text-left text-xs text-[#e5a4b5] hover:bg-white/10"
           >
-            <Trash2 size={15} /> Delete
+            <Trash2 size={14} />
+            Delete
           </button>
         </div>
       )}
@@ -215,383 +648,63 @@ function ScheduleCard({
   );
 }
 
-/* ---------- PLAN MODAL ---------- */
-function PlanModal({ editing, outfits, cleanItems, weather, onClose, onSaved }) {
-  const isEdit = Boolean(editing);
-  const activityNames = Object.keys(ACTIVITIES);
+/* ----------------------------------
+   MAIN PLANNER PAGE
+----------------------------------- */
 
-  const [mode, setMode] = useState("smart");
-  const [activity, setActivity] = useState(editing?.activity || activityNames[0]);
-  const [date, setDate] = useState(editing?.schedule_date || addDays(1));
-  const [time, setTime] = useState(editing?.schedule_time || "");
-  const [notes, setNotes] = useState(editing?.notes || "");
-  const [outfitId, setOutfitId] = useState(editing ? String(editing.outfit_id) : "");
-  const [result, setResult] = useState(null);
-  const [offset, setOffset] = useState(0);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  const currentMode = isEdit ? "saved" : mode;
-  const activityOptions =
-    activity && !activityNames.includes(activity)
-      ? [activity, ...activityNames]
-      : activityNames;
-
-  const forecast = weather?.daily?.find((d) => d.date === date) || null;
-  const selectedOutfit = outfits.find((o) => String(o.id) === outfitId);
-  const notClean = selectedOutfit
-    ? selectedOutfit.items.filter((i) => i.status !== "clean")
-    : [];
-  const chosenItems = result
-    ? result.outfit.picks.filter((p) => p.item).map((p) => p.item)
-    : [];
-
-  function changeDate(value) {
-    setDate(value);
-    setResult(null);
-    setOffset(0);
-  }
-
-  function changeActivity(value) {
-    setActivity(value);
-    setResult(null);
-    setOffset(0);
-  }
-
-  function findOutfit(nextOffset = 0) {
-    setError("");
-    if (!date || date < todayStr()) {
-      setError("Please pick today or a future date.");
-      return;
-    }
-    if (cleanItems.length < 2) {
-      setError("You need at least 2 clean items in your wardrobe first.");
-      return;
-    }
-    const suggestion = getWeatherOutfit(forecast || NEUTRAL_DAY, cleanItems, {
-      activity,
-      offset: nextOffset,
-    });
-    setOffset(nextOffset);
-    setResult({ outfit: suggestion, hasForecast: Boolean(forecast) });
-  }
-
-  async function saveSmart() {
-    setError("");
-    if (chosenItems.length < 2) {
-      setError("Not enough clean pieces to build an outfit.");
-      return;
-    }
-
-    setSaving(true);
-    let createdId = null;
-    try {
-      const created = await createOutfit({
-        name: `${activity} look · ${formatShort(date)}`,
-        item_ids: chosenItems.map((i) => i.id),
-      });
-      createdId = created.data.id;
-
-      await createSchedule({
-        outfit_id: createdId,
-        schedule_date: date,
-        schedule_time: time || null,
-        activity,
-      });
-      onSaved("Outfit planned! It was also saved in My Outfits.");
-    } catch (err) {
-      if (createdId) await deleteOutfit(createdId).catch(() => {});
-      setError(err.response?.data?.message || "Unable to save the plan.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function saveSaved() {
-    setError("");
-    if (!outfitId) {
-      setError("Please choose an outfit.");
-      return;
-    }
-    if (!date || (!isEdit && date < todayStr())) {
-      setError("Please pick today or a future date.");
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const payload = {
-        outfit_id: Number(outfitId),
-        schedule_date: date,
-        schedule_time: time || null,
-        activity,
-        notes: notes.trim() || null,
-      };
-      if (isEdit) {
-        await updateSchedule(editing.id, payload);
-        onSaved("Plan updated!");
-      } else {
-        await createSchedule(payload);
-        onSaved("Outfit planned!");
-      }
-    } catch (err) {
-      setError(err.response?.data?.message || "Unable to save the plan.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4">
-      <div className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl bg-card p-6 shadow-2xl">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute right-4 top-4 rounded-full border border-line p-2 text-ink hover:bg-brand-soft"
-        >
-          <X size={18} />
-        </button>
-
-        <div className="mb-4 inline-flex rounded-2xl bg-brand-soft p-3 text-accent">
-          <Sparkles size={24} />
-        </div>
-
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-          {isEdit ? "Edit plan" : "Smart recommendation"}
-        </p>
-        <h2 className="mt-1 text-2xl font-bold text-ink">
-          {isEdit ? "Update your look" : "Plan your next slay"}
-        </h2>
-        <p className="mb-5 mt-1 text-sm text-muted">
-          {isEdit
-            ? "Change the outfit, date, or activity."
-            : "Pick an activity and we'll match clean pieces to the forecast."}
-        </p>
-
-        {!isEdit && (
-          <div className="mb-5 inline-flex gap-1 rounded-full border border-line bg-page p-1">
-            {[
-              { id: "smart", label: "Find my outfit" },
-              { id: "saved", label: "My saved outfits" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setMode(tab.id);
-                  setError("");
-                }}
-                className={`rounded-full px-4 py-2 text-xs font-semibold ${
-                  mode === tab.id ? "bg-brand text-white" : "text-muted"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {error && (
-          <p className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
-            {error}
-          </p>
-        )}
-
-        {/* ACTIVITY */}
-        <label className="mb-2 block text-sm font-medium text-ink">Activity</label>
-        <select
-          value={activity}
-          onChange={(e) => changeActivity(e.target.value)}
-          className={`${inputClass} mb-4`}
-        >
-          {activityOptions.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-
-        {/* DATE AND TIME */}
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
-              Planned date
-            </label>
-            <input
-              type="date"
-              value={date}
-              min={isEdit ? undefined : todayStr()}
-              onChange={(e) => changeDate(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
-              Time (optional)
-            </label>
-            <input
-              type="time"
-              value={time}
-              onChange={(e) => setTime(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-        </div>
-
-        <ForecastLine forecast={forecast} />
-
-        {/* SAVED OUTFIT MODE */}
-        {currentMode === "saved" && (
-          <div className="mt-4">
-            <label className="mb-2 block text-sm font-medium text-ink">Outfit</label>
-            {outfits.length === 0 ? (
-              <p className="rounded-lg bg-brand-soft p-3 text-sm text-muted">
-                No saved outfits yet. Create one in Wardrobe, My Outfits, or use
-                Find my outfit.
-              </p>
-            ) : (
-              <select
-                value={outfitId}
-                onChange={(e) => setOutfitId(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">Choose an outfit</option>
-                {outfits.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            {notClean.length > 0 && (
-              <p className="mt-2 flex items-center gap-1 text-xs text-status-laundry-text">
-                <AlertTriangle size={13} />
-                {notClean.map((i) => i.name).join(", ")} is not clean right now.
-              </p>
-            )}
-
-            <label className="mb-2 mt-4 block text-sm font-medium text-ink">
-              Notes (optional)
-            </label>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={2}
-              maxLength={1000}
-              placeholder="e.g. Bring an umbrella"
-              className={inputClass}
-            />
-
-            <button
-              type="button"
-              onClick={saveSaved}
-              disabled={saving}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 py-4 font-semibold text-white transition hover:bg-brand-hover disabled:opacity-50"
-            >
-              {saving ? "Saving..." : isEdit ? "Update plan" : "Save to planner"}
-              <ArrowRight size={18} />
-            </button>
-          </div>
-        )}
-
-        {/* SMART MODE */}
-        {currentMode === "smart" && !result && (
-          <button
-            type="button"
-            onClick={() => findOutfit(0)}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 py-4 font-semibold text-white transition hover:bg-brand-hover"
-          >
-            Find my outfit
-            <ArrowRight size={18} />
-          </button>
-        )}
-
-        {currentMode === "smart" && result && (
-          <div className="mt-5 rounded-2xl border border-line bg-page p-4">
-            <p className="text-sm font-semibold text-ink">{result.outfit.tip}</p>
-            {!result.hasForecast && (
-              <p className="mt-1 text-xs text-muted">
-                No forecast yet for this date, so this is a general suggestion.
-              </p>
-            )}
-
-            <ul className="mt-3 divide-y divide-line">
-              {result.outfit.picks.map(({ type, item }) => (
-                <li
-                  key={type}
-                  className="flex items-center justify-between gap-3 py-2 text-sm"
-                >
-                  <span className="text-muted">{type}</span>
-                  {item ? (
-                    <span className="text-right font-medium text-ink">
-                      {item.name}
-                      <span className="text-muted"> ({item.color})</span>
-                    </span>
-                  ) : (
-                    <span className="text-muted">
-                      No clean {type.toLowerCase()}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                onClick={saveSmart}
-                disabled={saving}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
-              >
-                {saving ? "Saving..." : "Save to planner"}
-              </button>
-              <button
-                type="button"
-                onClick={() => findOutfit(offset + 1)}
-                className="flex items-center justify-center gap-2 rounded-xl border border-line bg-card px-4 py-3 text-sm font-semibold text-accent hover:bg-brand-soft"
-              >
-                <RefreshCw size={15} />
-                Try another
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* ---------- PAGE ---------- */
 export default function PlannerPage() {
+  const [activeTab, setActiveTab] = useState("planner");
   const [schedules, setSchedules] = useState([]);
   const [outfits, setOutfits] = useState([]);
   const [cleanItems, setCleanItems] = useState([]);
+  const [allItems, setAllItems] = useState([]);
   const [weather, setWeather] = useState(null);
+  const [weatherLoading, setWeatherLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState(null);
   const [menuId, setMenuId] = useState(null);
+  const [recommendation, setRecommendation] = useState(null);
+  const [recommendationForecast, setRecommendationForecast] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
+  const [activity, setActivity] = useState(
+    Object.keys(ACTIVITIES)[0] || "Casual"
+  );
 
   const today = todayStr();
-  const forecastByDate = Object.fromEntries(
-    (weather?.daily || []).map((d) => [d.date, d])
+
+  const forecastByDate = useMemo(
+    () => Object.fromEntries(
+      (weather?.daily || []).map((d) => [d.date, d])
+    ),
+    [weather]
   );
+
+  // Use today's forecast. Fall back to the first available forecast day.
+  const todayForecast =
+    forecastByDate[today] || weather?.daily?.[0] || null;
 
   async function loadAll() {
     try {
-      const [scheduleRes, outfitRes, itemRes] = await Promise.all([
+      const [
+        scheduleRes,
+        outfitRes,
+        cleanRes,
+        allRes
+      ] = await Promise.all([
         getSchedules("planned"),
         getOutfits(),
         getItems({ status: "clean" }),
+        getItems()
       ]);
-      setSchedules(scheduleRes.data);
-      setOutfits(outfitRes.data);
-      setCleanItems(itemRes.data);
+
+      setSchedules(scheduleRes.data || []);
+      setOutfits(outfitRes.data || []);
+      setCleanItems(cleanRes.data || []);
+      setAllItems(allRes.data || []);
     } catch (err) {
+      console.error(err);
       setError("Unable to load your planner.");
     } finally {
       setLoading(false);
@@ -600,148 +713,337 @@ export default function PlannerPage() {
 
   useEffect(() => {
     loadAll();
+
     getWeather()
-      .then((response) => setWeather(response.data))
-      .catch(() => {});
+      .then((response) => {
+        setWeather(response.data);
+      })
+      .catch((err) => {
+        console.error("Weather fetch error:", err);
+        setWeather(null);
+      })
+      .finally(() => {
+        setWeatherLoading(false);
+      });
   }, []);
 
-  function openNew() {
-    setEditing(null);
-    setModalOpen(true);
-    setMenuId(null);
+  function generateRecommendation() {
+    setError("");
+
+    if (cleanItems.length < 2) {
+      setError("You need at least 2 clean items in your wardrobe first.");
+      return;
+    }
+
+    const forecast = todayForecast;
+
+    // The fallback is used only by the recommendation algorithm,
+    // never displayed as an actual weather forecast.
+    const outfit = getWeatherOutfit(
+      forecast || NEUTRAL_DAY,
+      cleanItems,
+      { activity, offset: 0 }
+    );
+
+    setRecommendation({ outfit });
+    setRecommendationForecast(forecast);
   }
 
-  function openEdit(schedule) {
-    setEditing(schedule);
-    setModalOpen(true);
-    setMenuId(null);
+  async function saveRecommendation() {
+    if (!recommendation) return;
+
+    const chosen = recommendation.outfit.picks
+      .filter((p) => p.item)
+      .map((p) => p.item);
+
+    if (chosen.length < 2) {
+      setError("Not enough clean pieces to save this outfit.");
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const response = await createOutfit({
+        name: `${activity} look · ${new Date().toLocaleDateString()}`,
+        item_ids: chosen.map((i) => i.id)
+      });
+
+      setOutfits((current) => [...current, response.data]);
+      setMessage("Outfit saved to My Outfits.");
+      setRecommendation(null);
+    } catch (err) {
+      console.error(err);
+      setError(
+        err.response?.data?.message || "Unable to save this outfit."
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
-  function handleSaved(text) {
-    setModalOpen(false);
-    setEditing(null);
-    setMessage(text);
-    loadAll();
+  async function scheduleRecommendation({
+    date,
+    time,
+    activity: selectedActivity
+  }) {
+    if (!recommendation) return;
+
+    const chosen = recommendation.outfit.picks
+      .filter((p) => p.item)
+      .map((p) => p.item);
+
+    if (chosen.length < 2) return;
+
+    setSaving(true);
+
+    try {
+      const response = await createOutfit({
+        name: `${selectedActivity} look · ${new Date(`${date}T00:00:00`).toLocaleDateString()}`,
+        item_ids: chosen.map((i) => i.id)
+      });
+
+      await createSchedule({
+        outfit_id: response.data.id,
+        schedule_date: date,
+        schedule_time: time || null,
+        activity: selectedActivity
+      });
+
+      setRecommendation(null);
+      setScheduleModalOpen(false);
+      setMessage("Your recommended outfit has been scheduled.");
+      loadAll();
+    } catch (err) {
+      console.error(err);
+      setError(
+        err.response?.data?.message || "Unable to schedule this outfit."
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleWorn(schedule) {
     setMenuId(null);
+
     if (!window.confirm(`Mark "${schedule.outfit_name}" as worn?`)) return;
+
     try {
       await markScheduleWorn(schedule.id);
-      setMessage("Marked as worn. Its pieces are now Currently Worn.");
+      setMessage("Marked as worn.");
       loadAll();
-    } catch (err) {
+    } catch {
       setError("Unable to update the plan.");
     }
   }
 
   async function handleDelete(schedule) {
     setMenuId(null);
+
     if (!window.confirm(`Delete the plan "${schedule.outfit_name}"?`)) return;
+
     try {
       await deleteSchedule(schedule.id);
       setMessage("Plan deleted.");
       loadAll();
-    } catch (err) {
+    } catch {
       setError("Unable to delete the plan.");
     }
   }
 
-  if (loading) return <p className="p-8">Loading planner...</p>;
+  if (loading) {
+    return (
+      <p className="p-8 text-sm text-[#d7b5bf]">
+        Loading planner...
+      </p>
+    );
+  }
+
+  const recommendedItems = recommendation?.outfit?.picks
+    ?.filter((pick) => pick.item)
+    .map((pick) => pick.item) || [];
 
   return (
-    <main className="relative mx-auto max-w-3xl p-6">
+    <main className="relative mx-auto w-full max-w-6xl px-5 pb-16 pt-8 font-['Poppins'] md:px-8">
       {menuId !== null && (
-        <div className="fixed inset-0 z-10" onClick={() => setMenuId(null)} />
+        <button
+          type="button"
+          aria-label="Close actions menu"
+          className="fixed inset-0 z-10 cursor-default"
+          onClick={() => setMenuId(null)}
+        />
       )}
 
-      <div className="relative">
-        <section className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-7">
+        <h1 className={`${headingFont} text-2xl font-extrabold tracking-tight text-white md:text-3xl`}>
+          Make your Fit Always Slay
+        </h1>
+      </div>
+
+      {error && (
+        <p className="mb-4 rounded-xl border border-red-300/20 bg-red-950/50 p-3 text-xs text-red-200">
+          {error}
+        </p>
+      )}
+
+      {message && (
+        <div className="mb-4 flex items-center justify-between rounded-xl border border-[#8d4a5d]/50 bg-[#521014]/40 p-3 text-xs text-[#f4dce3]">
+          {message}
+          <button onClick={() => setMessage("")} aria-label="Dismiss">
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      {activeTab === "planner" ? (
+        <div className="space-y-6">
+          <OutfitCanvas items={allItems} />
+
+          <section className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className={`${headingFont} text-lg font-bold text-white`}>
+              Your planned outfits
+            </h2>
+          </section>
+
+          {schedules.length === 0 ? (
+            <div className="rounded-2xl border border-[#713044]/60 bg-[#24070E]/65 p-8 text-center">
+              <CalendarDays
+                size={30}
+                className="mx-auto mb-3 text-[#d99aaa]"
+              />
+              <p className="text-sm font-semibold text-white">
+                Nothing planned yet.
+              </p>
+              <button
+                onClick={() => setActiveTab("recommendations")}
+                className="mt-4 rounded-full bg-[#8f2947] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#a83a59]"
+              >
+                Get outfit recommendation
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {schedules.map((s) => (
+                <ScheduleCard
+                  key={s.id}
+                  schedule={s}
+                  today={today}
+                  menuOpen={menuId === s.id}
+                  onToggleMenu={() =>
+                    setMenuId(menuId === s.id ? null : s.id)
+                  }
+                  onWorn={() => handleWorn(s)}
+                  onDelete={() => handleDelete(s)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <section className="space-y-5">
+          <h2 className={`${headingFont} text-xl font-extrabold text-white`}>
+            Outfit Recommendations
+          </h2>
+
+          {/* Removed the extra forecast card from this tab. */}
+
+          <div className="rounded-2xl border border-[#713044]/60 bg-[#24070E]/65 p-4 md:p-5">
+            <label className="mb-2 block text-xs font-semibold text-[#f2dfe5]">
+              What are you dressing for?
+            </label>
+
+            <div className="flex flex-wrap gap-2">
+              {Object.keys(ACTIVITIES).map((name) => (
+                <button
+                  key={name}
+                  onClick={() => setActivity(name)}
+                  className={`rounded-full border px-4 py-2 text-[10px] font-semibold ${
+                    activity === name
+                      ? "border-[#b77a8a] bg-[#713044] text-white"
+                      : "border-[#754052]/70 text-[#d8b8c1] hover:bg-white/5"
+                  }`}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+
+            <button
+              onClick={generateRecommendation}
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#8f2947] px-5 py-3 text-xs font-bold text-white hover:bg-[#a83a59]"
+            >
+              <Sparkles size={15} />
+              Generate my outfit
+            </button>
+          </div>
+
+          <OutfitCanvas
+            key={recommendation ? "recommended-outfit" : "empty-recommendation"}
+            items={allItems}
+            initialItems={recommendedItems}
+          />
+
+          {recommendation && (
+            <div className="flex justify-end">
+              <button
+                onClick={() => setRecommendation({ ...recommendation })}
+                className="inline-flex items-center gap-2 rounded-full border border-[#9a5267]/70 px-4 py-2.5 text-xs font-semibold text-[#f4dce3] hover:bg-white/10"
+              >
+                View outfit recommendation
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* FOOTER */}
+      <footer className="mt-16 border-t border-[#713044]/50 px-4 pb-8 pt-7">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-              Outfit Planner
-            </p>
-            <h1 className="mt-1 text-3xl font-bold text-ink">Your week, styled</h1>
-            <p className="mt-1 text-sm text-muted">
-              Plan outfits for your classes and activities, with the forecast in
-              mind.
+            <h3 className={`${headingFont} text-sm font-extrabold tracking-wide text-white`}>
+              SLAYDAY<span className="text-[#d99aaa]">.</span>
+            </h3>
+            <p className="mt-1 text-[10px] text-[#c9a8b2]">
+              Your wardrobe, your style, your everyday slay.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={openNew}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition hover:bg-brand-hover"
-          >
-            <Plus size={18} />
-            Plan an outfit
-          </button>
-        </section>
-
-        {error && (
-          <p className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
-            {error}
+          <p className="text-[10px] text-[#a9828e]">
+            © {new Date().getFullYear()} SlayDay. All rights reserved.
           </p>
-        )}
-        {message && (
-          <p className="mb-4 rounded-lg bg-green-100 p-3 text-sm text-green-700">
-            {message}
-          </p>
-        )}
-
-        <div className="space-y-4">
-          {schedules.length === 0 && (
-            <div className="rounded-3xl border border-line bg-card/80 p-8 text-center">
-              <CalendarDays size={34} className="mx-auto mb-3 text-muted" />
-              <p className="font-semibold text-ink">Nothing planned yet.</p>
-              <p className="mt-1 text-sm text-muted">
-                Plan your first outfit and match it to the weather.
-              </p>
-            </div>
-          )}
-
-          {schedules.map((schedule) => (
-            <ScheduleCard
-              key={schedule.id}
-              schedule={schedule}
-              today={today}
-              forecast={forecastByDate[schedule.schedule_date]}
-              menuOpen={menuId === schedule.id}
-              onToggleMenu={() =>
-                setMenuId(menuId === schedule.id ? null : schedule.id)
-              }
-              onEdit={() => openEdit(schedule)}
-              onWorn={() => handleWorn(schedule)}
-              onDelete={() => handleDelete(schedule)}
-            />
-          ))}
-
-          <button
-            type="button"
-            onClick={openNew}
-            className="flex w-full flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-line bg-card/40 p-8 text-center transition hover:bg-brand-soft/50"
-          >
-            <span className="rounded-full bg-brand-soft p-3 text-accent">
-              <Plus size={22} />
-            </span>
-            <span className="font-semibold text-ink">Plan an outfit</span>
-            <span className="text-xs text-muted">Choose a day and activity</span>
-          </button>
         </div>
-      </div>
+      </footer>
 
-      {modalOpen && (
-        <PlanModal
-          editing={editing}
-          outfits={outfits}
-          cleanItems={cleanItems}
-          weather={weather}
-          onClose={() => {
-            setModalOpen(false);
-            setEditing(null);
-          }}
-          onSaved={handleSaved}
+      {/* FLOATING OUTFIT RECOMMENDATION BUTTON */}
+      <button
+        onClick={() =>
+          setActiveTab(activeTab === "recommendations" ? "planner" : "recommendations")
+        }
+        className="fixed bottom-7 right-7 z-40 flex items-center gap-2 rounded-full border border-[#754052]/70 bg-[#713044] px-5 py-3 text-xs font-bold text-white shadow-xl transition hover:bg-[#8f2947]"
+      >
+        <Sparkles size={16} />
+        {activeTab === "recommendations" ? "Outfit Planner" : "Outfit Reco"}
+      </button>
+
+      {recommendation && (
+        <RecommendationModal
+          result={recommendation}
+          forecast={recommendationForecast}
+          weatherLoading={weatherLoading}
+          location={weather?.location}
+          onClose={() => setRecommendation(null)}
+          onSave={saveRecommendation}
+          onSchedule={() => setScheduleModalOpen(true)}
+          saving={saving}
+        />
+      )}
+
+      {scheduleModalOpen && (
+        <ScheduleRecommendationModal
+          onClose={() => setScheduleModalOpen(false)}
+          onConfirm={scheduleRecommendation}
+          saving={saving}
         />
       )}
     </main>

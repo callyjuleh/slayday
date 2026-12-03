@@ -1,35 +1,39 @@
 
 import { NavLink, useNavigate } from "react-router-dom";
-import { CloudSun } from "lucide-react";
-
 import {
   LayoutDashboard,
   Shirt,
   Sparkles,
-  CalendarDays,
   History,
   LogOut,
   X,
+  Settings,
 } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
 
-export default function Sidebar({ isOpen, onClose }) {
+import { useAuth } from "../context/AuthContext";
+import logo from "../assets/Glossy_Cherry_SlayDay_Wordmark.png";
+
+export default function Sidebar({ isOpen, onClose, onOpenSettings }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
 
   const links = [
-  { name: "Dashboard", path: "/", icon: LayoutDashboard },
-  { name: "My Wardrobe", path: "/wardrobe", icon: Shirt },
-  { name: "Outfit Planner", path: "/schedule", icon: Sparkles },
-  { name: "Outfit History", path: "/history", icon: History },
-  { name: "Weather", path: "/weather", icon: CloudSun },
-];
+    { name: "Dashboard", path: "/", icon: LayoutDashboard },
+    { name: "My Wardrobe", path: "/wardrobe", icon: Shirt },
+    { name: "Outfit Planner", path: "/schedule", icon: Sparkles },
+    { name: "Outfit History", path: "/history", icon: History },
+  ];
 
-  function handleLogout() {
+  const handleLogout = () => {
     logout();
     onClose();
     navigate("/login");
-  }
+  };
+
+  const handleSettings = () => {
+    onOpenSettings();
+    onClose();
+  };
 
   return (
     <>
@@ -45,14 +49,18 @@ export default function Sidebar({ isOpen, onClose }) {
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
+        {/* SIDEBAR HEADER */}
         <div className="mb-8 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-accent">SlayDay Menu</h2>
+          <h2 className="text-xl font-bold text-accent">
+            SlayDay Menu
+          </h2>
 
-          <button onClick={onClose} aria-label="Close menu">
+          <button type="button" onClick={onClose}>
             <X size={22} />
           </button>
         </div>
 
+        {/* NAVIGATION LINKS */}
         <nav className="flex flex-1 flex-col gap-2">
           {links.map((link) => {
             const Icon = link.icon;
@@ -76,9 +84,30 @@ export default function Sidebar({ isOpen, onClose }) {
               </NavLink>
             );
           })}
+
+          {/* SETTINGS BUTTON */}
+          <button
+            type="button"
+            onClick={handleSettings}
+            className="flex items-center gap-3 rounded-lg px-4 py-3 text-muted transition hover:bg-brand-soft"
+          >
+            <Settings size={20} />
+            Settings
+          </button>
         </nav>
 
+        {/* BOTTOM LOGO */}
+        <div className="mb-4 flex justify-center border-t border-white/10 pt-5">
+          <img
+            src={logo}
+            alt="SlayDay"
+            className="w-32 object-contain opacity-90"
+          />
+        </div>
+
+        {/* LOGOUT BUTTON */}
         <button
+          type="button"
           onClick={handleLogout}
           className="flex items-center gap-3 rounded-lg px-4 py-3 text-red-500 hover:bg-red-50"
         >

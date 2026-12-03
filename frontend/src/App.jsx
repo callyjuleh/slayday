@@ -1,9 +1,18 @@
 
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { useState } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useLocation,
+} from "react-router-dom";
+
 import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";
 
 import Navbar from "./components/Navbar";
+import Sidebar from "./components/Sidebar";
+import SettingsModal from "./components/SettingsModal";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 import LoginPage from "./pages/LoginPage";
@@ -14,12 +23,30 @@ import PlannerPage from "./pages/PlannerPage";
 import HistoryPage from "./pages/HistoryPage";
 
 function AppContent() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
   const { pathname } = useLocation();
-  const isAuthPage = pathname === "/login" || pathname === "/register";
+
+  const isAuthPage =
+    pathname === "/login" || pathname === "/register";
 
   return (
     <>
-      {!isAuthPage && <Navbar />}
+      {!isAuthPage && (
+        <>
+          <Navbar
+            onMenuClick={() => setSidebarOpen(true)}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+
+          <Sidebar
+            isOpen={sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        </>
+      )}
 
       <Routes>
         <Route path="/login" element={<LoginPage />} />
@@ -43,6 +70,8 @@ function AppContent() {
           }
         />
 
+      
+
         <Route
           path="/schedule"
           element={
@@ -60,12 +89,13 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
-
-        <Route
-          path="*"
-          element={<p className="p-8 text-white">Page not found.</p>}
-        />
       </Routes>
+
+      {/* FLOATING SETTINGS */}
+      <SettingsModal
+        isOpen={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+      />
     </>
   );
 }

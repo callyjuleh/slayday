@@ -7,6 +7,7 @@ import {
   deleteItem,
   imageUrl,
 } from "../services/api";
+
 import {
   Plus,
   Pencil,
@@ -137,6 +138,7 @@ function Hanger() {
 async function resizeImage(file, maxSize = 1000) {
   try {
     const bitmap = await createImageBitmap(file);
+
     const scale = Math.min(
       1,
       maxSize / Math.max(bitmap.width, bitmap.height)
@@ -640,277 +642,252 @@ export default function WardrobePage() {
   const inputClass =
     "w-full rounded-xl border border-line bg-page px-4 py-3 text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-brand/20";
 
-  const chipClass = (active) =>
-    `rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
-      active
-        ? "border-brand bg-brand text-white"
-        : "border-line bg-card text-muted hover:bg-brand-soft"
-    }`;
-
   return (
-    <main className="relative mx-auto min-h-screen max-w-7xl overflow-hidden px-5 pb-16 pt-10 md:px-8">
-      <div className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-[#8f1838]/20 blur-3xl" />
+    <div className="flex min-h-screen flex-col">
+      <main className="relative mx-auto w-full max-w-7xl flex-1 overflow-hidden px-5 pb-16 pt-10 md:px-8">
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-[#8f1838]/20 blur-3xl" />
 
-      <div className="relative space-y-8">
-        {/* PAGE TITLE */}
-        <section className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-white md:text-4xl">
-              Fashion Vault
-            </h1>
-          </div>
-
-          <button
-            type="button"
-            onClick={openAdd}
-            className="flex items-center gap-2 rounded-full border border-[#c98298]/60 bg-[#4b101e]/80 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-black/20 transition hover:border-[#e5a0b3] hover:bg-[#70172d]"
-          >
-            <Plus size={15} />
-            Add Clothing
-          </button>
-        </section>
-
-        {/* HANGING WARDROBE RAIL */}
-        <section className="relative">
-          {loading ? (
-            <p className="py-12 text-center text-sm text-[#c3a5ad]">
-              Opening your fashion vault...
-            </p>
-          ) : items.length === 0 ? (
-            <div className="rounded-2xl border border-[#713044]/60 bg-[#26070e]/65 px-6 py-10 text-center">
-              <Shirt size={34} className="mx-auto mb-3 text-[#d98ca5]" />
-
-              <p className="font-semibold text-white">
-                Your fashion vault is empty.
-              </p>
-
-              <p className="mt-1 text-sm text-[#c3a5ad]">
-                Add your first clothing piece to start building your collection.
-              </p>
-
-              <button
-                type="button"
-                onClick={openAdd}
-                className="mt-4 rounded-full bg-[#8f1838] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#ad244a]"
-              >
-                Add your first piece
-              </button>
+        <div className="relative space-y-8">
+          {/* PAGE TITLE */}
+          <section className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-extrabold tracking-tight text-white md:text-4xl">
+                Fashion Vault
+              </h1>
             </div>
-          ) : (
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => scrollRail(-1)}
-                aria-label="Scroll wardrobe left"
-                className="absolute -left-1 top-[46%] z-20 -translate-y-1/2 rounded-full p-1 text-[#d7aab7] transition hover:text-white"
-              >
-                <ChevronLeft size={19} />
-              </button>
 
-              <button
-                type="button"
-                onClick={() => scrollRail(1)}
-                aria-label="Scroll wardrobe right"
-                className="absolute -right-1 top-[46%] z-20 -translate-y-1/2 rounded-full p-1 text-[#d7aab7] transition hover:text-white"
-              >
-                <ChevronRight size={19} />
-              </button>
+            <button
+              type="button"
+              onClick={openAdd}
+              className="flex items-center gap-2 rounded-full border border-[#c98298]/60 bg-[#4b101e]/80 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-black/20 transition hover:border-[#e5a0b3] hover:bg-[#70172d]"
+            >
+              <Plus size={15} />
+              Add Clothing
+            </button>
+          </section>
 
-              <div
-                ref={railRef}
-                tabIndex={0}
-                onKeyDown={handleRailKey}
-                aria-label="Fashion vault rail. Use left and right arrow keys to browse."
-                className="snap-x overflow-x-auto px-7 pb-3 pt-1 [scrollbar-width:thin] [scrollbar-color:#713044_transparent] focus:outline-none"
-              >
-                <div className="relative flex min-w-max items-start justify-start gap-5 px-2 pt-1 sm:gap-7">
-                  <div className="pointer-events-none absolute left-2 right-2 top-[47px] h-px bg-gradient-to-r from-transparent via-[#b77a8a] to-transparent opacity-80" />
+          {/* HANGING WARDROBE RAIL */}
+          <section className="relative">
+            {loading ? (
+              <p className="py-12 text-center text-sm text-[#c3a5ad]">
+                Opening your fashion vault...
+              </p>
+            ) : items.length === 0 ? (
+              <div className="rounded-2xl border border-[#713044]/60 bg-[#26070e]/65 px-6 py-10 text-center">
+                <Shirt size={34} className="mx-auto mb-3 text-[#d98ca5]" />
 
-                  {items.map((item) => {
-                    const isSelected = item.id === selectedId;
-                    const dot =
-                      (STATUS[item.status] || {}).dot || "bg-muted";
+                <p className="font-semibold text-white">
+                  Your fashion vault is empty.
+                </p>
 
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        ref={(node) => {
-                          itemRefs.current[item.id] = node;
-                        }}
-                        onClick={() => selectItem(item.id)}
-                        aria-label={`${item.name}, ${item.type}`}
-                        aria-pressed={isSelected}
-                        className="group w-[88px] shrink-0 snap-center text-center sm:w-[94px]"
-                      >
-                        <div className="relative z-10 flex h-[108px] flex-col items-center">
-                          <Hanger />
+                <p className="mt-1 text-sm text-[#c3a5ad]">
+                  Add your first clothing piece to start building your collection.
+                </p>
 
-                          <div
-                            className={`relative -mt-2 h-[78px] w-[68px] overflow-hidden rounded-md border bg-[#2a0a12] shadow-[0_7px_18px_rgba(0,0,0,0.3)] transition duration-200 sm:h-[82px] sm:w-[72px] ${
-                              isSelected
-                                ? "border-[#f0b4c4] ring-2 ring-[#d98ca5]/60"
-                                : "border-[#784050]/70 group-hover:-translate-y-1 group-hover:border-[#d98ca5]"
-                            }`}
-                          >
-                            <ItemPhoto item={item} iconSize={24} />
+                <button
+                  type="button"
+                  onClick={openAdd}
+                  className="mt-4 rounded-full bg-[#8f1838] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#ad244a]"
+                >
+                  Add your first piece
+                </button>
+              </div>
+            ) : (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => scrollRail(-1)}
+                  aria-label="Scroll wardrobe left"
+                  className="absolute -left-1 top-[46%] z-20 -translate-y-1/2 rounded-full p-1 text-[#d7aab7] transition hover:text-white"
+                >
+                  <ChevronLeft size={19} />
+                </button>
 
-                            <span
-                              className={`absolute right-1 top-1 h-2 w-2 rounded-full border border-[#26070e] ${dot}`}
-                              title={(STATUS[item.status] || {}).label}
-                            />
+                <button
+                  type="button"
+                  onClick={() => scrollRail(1)}
+                  aria-label="Scroll wardrobe right"
+                  className="absolute -right-1 top-[46%] z-20 -translate-y-1/2 rounded-full p-1 text-[#d7aab7] transition hover:text-white"
+                >
+                  <ChevronRight size={19} />
+                </button>
+
+                <div
+                  ref={railRef}
+                  tabIndex={0}
+                  onKeyDown={handleRailKey}
+                  aria-label="Fashion vault rail. Use left and right arrow keys to browse."
+                  className="snap-x overflow-x-auto px-7 pb-3 pt-1 [scrollbar-width:thin] [scrollbar-color:#713044_transparent] focus:outline-none"
+                >
+                  <div className="relative flex min-w-max items-start justify-start gap-5 px-2 pt-1 sm:gap-7">
+                    <div className="pointer-events-none absolute left-2 right-2 top-[47px] h-px bg-gradient-to-r from-transparent via-[#b77a8a] to-transparent opacity-80" />
+
+                    {items.map((item) => {
+                      const isSelected = item.id === selectedId;
+                      const dot =
+                        (STATUS[item.status] || {}).dot || "bg-muted";
+
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          ref={(node) => {
+                            itemRefs.current[item.id] = node;
+                          }}
+                          onClick={() => selectItem(item.id)}
+                          aria-label={`${item.name}, ${item.type}`}
+                          aria-pressed={isSelected}
+                          className="group w-[88px] shrink-0 snap-center text-center sm:w-[94px]"
+                        >
+                          <div className="relative z-10 flex h-[108px] flex-col items-center">
+                            <Hanger />
+
+                            <div
+                              className={`relative -mt-2 h-[78px] w-[68px] overflow-hidden rounded-md border bg-[#2a0a12] shadow-[0_7px_18px_rgba(0,0,0,0.3)] transition duration-200 sm:h-[82px] sm:w-[72px] ${
+                                isSelected
+                                  ? "border-[#f0b4c4] ring-2 ring-[#d98ca5]/60"
+                                  : "border-[#784050]/70 group-hover:-translate-y-1 group-hover:border-[#d98ca5]"
+                              }`}
+                            >
+                              <ItemPhoto item={item} iconSize={24} />
+
+                              <span
+                                className={`absolute right-1 top-1 h-2 w-2 rounded-full border border-[#26070e] ${dot}`}
+                                title={(STATUS[item.status] || {}).label}
+                              />
+                            </div>
                           </div>
-                        </div>
 
-                        <p className="mt-1 truncate text-[10px] font-semibold text-[#f6e8ed]">
-                          {item.name}
-                        </p>
+                          <p className="mt-1 truncate text-[10px] font-semibold text-[#f6e8ed]">
+                            {item.name}
+                          </p>
 
-                        <p className="truncate text-[9px] text-[#c3a5ad]">
-                          {item.type}
-                        </p>
-                      </button>
-                    );
-                  })}
+                          <p className="truncate text-[9px] text-[#c3a5ad]">
+                            {item.type}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
+            )}
+          </section>
+
+          {/* WARDROBE LIST */}
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
+                  Wardrobe List
+                </h2>
+
+                <p className="mt-1 text-xs text-[#c3a5ad]">
+                  Your clothing pieces, all in one place.
+                </p>
+              </div>
+
+              <span className="text-xs text-[#c3a5ad]">
+                {items.length} {items.length === 1 ? "piece" : "pieces"}
+              </span>
             </div>
-          )}
-        </section>
 
+            {/* SEARCH AND FILTERS */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(180px,1fr)_auto_auto_auto]">
+              <div className="relative">
+                <Search
+                  size={14}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#c3a5ad]"
+                />
 
-        {/* WARDROBE LIST */}
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
-                Wardrobe List
-              </h2>
+                <input
+                  name="search"
+                  value={filters.search}
+                  onChange={handleFilter}
+                  placeholder="Search"
+                  className="w-full rounded-full border border-[#754052]/70 bg-[#21060c]/80 py-2 pl-9 pr-4 text-[11px] text-white outline-none transition placeholder:text-[#a98993] focus:border-[#d98ca5] focus:ring-1 focus:ring-[#d98ca5]/30"
+                />
+              </div>
 
-              <p className="mt-1 text-xs text-[#c3a5ad]">
-                Your clothing pieces, all in one place.
-              </p>
-            </div>
-
-            <span className="text-xs text-[#c3a5ad]">
-              {items.length} {items.length === 1 ? "piece" : "pieces"}
-            </span>
-          </div>
-
-          {/* SEARCH AND FILTERS */}
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(180px,1fr)_auto_auto_auto]">
-            <div className="relative">
-              <Search
-                size={14}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#c3a5ad]"
-              />
+              <select
+                name="type"
+                value={filters.type}
+                onChange={handleFilter}
+                aria-label="Filter by category"
+                className="rounded-full border border-[#754052]/70 bg-[#21060c]/80 px-3 py-2 text-[11px] text-[#f4e5ea] outline-none focus:border-[#d98ca5]"
+              >
+                <option value="">Category</option>
+                {types.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
 
               <input
-                name="search"
-                value={filters.search}
+                name="color"
+                value={filters.color}
                 onChange={handleFilter}
-                placeholder="Search"
-                className="w-full rounded-full border border-[#754052]/70 bg-[#21060c]/80 py-2 pl-9 pr-4 text-[11px] text-white outline-none transition placeholder:text-[#a98993] focus:border-[#d98ca5] focus:ring-1 focus:ring-[#d98ca5]/30"
+                placeholder="Color / Tone"
+                aria-label="Filter by color or tone"
+                className="min-w-0 rounded-full border border-[#754052]/70 bg-[#21060c]/80 px-3 py-2 text-[11px] text-white outline-none placeholder:text-[#c3a5ad] focus:border-[#d98ca5]"
               />
+
+              <select
+                name="status"
+                value={filters.status}
+                onChange={handleFilter}
+                aria-label="Filter by status"
+                className="rounded-full border border-[#754052]/70 bg-[#21060c]/80 px-3 py-2 text-[11px] text-[#f4e5ea] outline-none focus:border-[#d98ca5]"
+              >
+                <option value="">Status</option>
+                <option value="clean">Clean & Ready</option>
+                <option value="worn">Currently Worn</option>
+                <option value="laundry">In Laundry</option>
+              </select>
             </div>
 
-            <select
-              name="type"
-              value={filters.type}
-              onChange={handleFilter}
-              aria-label="Filter by category"
-              className="rounded-full border border-[#754052]/70 bg-[#21060c]/80 px-3 py-2 text-[11px] text-[#f4e5ea] outline-none focus:border-[#d98ca5]"
-            >
-              <option value="">Category</option>
-
-              {types.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-
-            <input
-              name="color"
-              value={filters.color}
-              onChange={handleFilter}
-              placeholder="Color / Tone"
-              aria-label="Filter by color or tone"
-              className="min-w-0 rounded-full border border-[#754052]/70 bg-[#21060c]/80 px-3 py-2 text-[11px] text-white outline-none placeholder:text-[#c3a5ad] focus:border-[#d98ca5]"
-            />
-
-            <select
-              name="status"
-              value={filters.status}
-              onChange={handleFilter}
-              aria-label="Filter by status"
-              className="rounded-full border border-[#754052]/70 bg-[#21060c]/80 px-3 py-2 text-[11px] text-[#f4e5ea] outline-none focus:border-[#d98ca5]"
-            >
-              <option value="">Status</option>
-              <option value="clean">Clean & Ready</option>
-              <option value="worn">Currently Worn</option>
-              <option value="laundry">In Laundry</option>
-            </select>
-          </div>
-
-          {/* COMPACT TABLE */}
-<div className="glass-table-wrap">
-  <div className="overflow-x-auto">
-    <table className="glass-table min-w-[690px] text-left">
-                <thead>
-                  <tr className="border-b border-[#713044]/60 bg-[#3a0b17]/65 text-[9px] uppercase tracking-[0.12em] text-[#e3c4cd]">
-                    <th className="px-5 py-3 font-semibold">Piece</th>
-                    <th className="px-3 py-3 font-semibold">Category</th>
-                    <th className="px-3 py-3 font-semibold">Color / Tone</th>
-                    <th className="px-3 py-3 font-semibold">Status</th>
-                    <th className="px-3 py-3 text-center font-semibold">
-                      Wear Count
-                    </th>
-                    <th className="px-4 py-3 text-center font-semibold">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-[#713044]/35">
-                  {loading && (
-                    <tr>
-                      <td
-                        colSpan="6"
-                        className="px-5 py-10 text-center text-xs text-[#c3a5ad]"
-                      >
-                        Loading wardrobe...
-                      </td>
+            {/* COMPACT TABLE */}
+            <div className="overflow-hidden rounded-2xl border border-[#713044]/65 bg-[#24070E]/[0.68] shadow-[inset_0_3px_14px_rgba(0,0,0,0.65),inset_0_-2px_12px_rgba(82,16,20,0.25),0_14px_35px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[690px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-[#713044]/60 bg-[#521014]/50 text-[9px] uppercase tracking-[0.12em] text-[#e3c4cd]">
+                      <th className="px-5 py-3 font-semibold">Piece</th>
+                      <th className="px-3 py-3 font-semibold">Category</th>
+                      <th className="px-3 py-3 font-semibold">Color / Tone</th>
+                      <th className="px-3 py-3 font-semibold">Status</th>
+                      <th className="px-3 py-3 text-center font-semibold">Wear Count</th>
+                      <th className="px-4 py-3 text-center font-semibold">Actions</th>
                     </tr>
-                  )}
+                  </thead>
 
-                  {!loading && items.length === 0 && (
-                    <tr>
-                      <td colSpan="6" className="px-5 py-12 text-center">
-                        <Shirt
-                          size={30}
-                          className="mx-auto mb-2 text-[#d98ca5]"
-                        />
+                  <tbody className="divide-y divide-[#713044]/35">
+                    {loading && (
+                      <tr>
+                        <td colSpan="6" className="px-5 py-10 text-center text-xs text-[#c3a5ad]">
+                          Loading wardrobe...
+                        </td>
+                      </tr>
+                    )}
 
-                        <p className="text-sm font-semibold text-white">
-                          No pieces found.
-                        </p>
+                    {!loading && items.length === 0 && (
+                      <tr>
+                        <td colSpan="6" className="px-5 py-12 text-center">
+                          <Shirt size={30} className="mx-auto mb-2 text-[#d98ca5]" />
+                          <p className="text-sm font-semibold text-white">No pieces found.</p>
+                          <p className="mt-1 text-xs text-[#c3a5ad]">
+                            Try another search or add a clothing item.
+                          </p>
+                        </td>
+                      </tr>
+                    )}
 
-                        <p className="mt-1 text-xs text-[#c3a5ad]">
-                          Try another search or add a clothing item.
-                        </p>
-                      </td>
-                    </tr>
-                  )}
-
-                  {!loading &&
-                    items.map((item) => (
+                    {!loading && items.map((item) => (
                       <tr
                         key={item.id}
-                        className={`transition-colors hover:bg-[#4a1221]/45 ${
-                          selectedId === item.id
-                            ? "bg-[#4a1221]/40"
-                            : ""
+                        className={`transition-colors hover:bg-[#521014]/35 ${
+                          selectedId === item.id ? "bg-[#521014]/40" : ""
                         }`}
                       >
                         <td className="px-5 py-2.5">
@@ -918,7 +895,6 @@ export default function WardrobePage() {
                             <div className="h-9 w-8 shrink-0 overflow-hidden rounded-md border border-[#754052]/60 bg-[#2a0a12]">
                               <ItemPhoto item={item} iconSize={16} />
                             </div>
-
                             <span className="max-w-[170px] truncate text-[11px] font-semibold text-[#f8edf0]">
                               {item.name}
                             </span>
@@ -934,12 +910,9 @@ export default function WardrobePage() {
                             {colorSwatch(item.color) && (
                               <span
                                 className="h-2.5 w-2.5 shrink-0 rounded-full border border-white/20"
-                                style={{
-                                  background: colorSwatch(item.color),
-                                }}
+                                style={{ background: colorSwatch(item.color) }}
                               />
                             )}
-
                             {item.color}
                           </span>
                         </td>
@@ -984,220 +957,221 @@ export default function WardrobePage() {
                         </td>
                       </tr>
                     ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* SELECTED PIECE DETAILS */}
-          {selected && (
-            <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#713044]/60 bg-[#26070e]/80 p-4 shadow-lg">
-              <div className="h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-[#754052]/60">
-                <ItemPhoto item={selected} />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#d98ca5]">
-                  {selected.type}
-                </p>
-
-                <h3 className="truncate text-lg font-bold text-white">
-                  {selected.name}
-                </h3>
-
-                <p className="text-xs text-[#c3a5ad]">
-                  {selected.color} · {selected.style || "No style specified"}
-                </p>
-              </div>
-
-              <StatusBadge status={selected.status} />
-
-              <button
-                type="button"
-                onClick={() => openEdit(selected)}
-                className="rounded-full border border-[#9a5267]/70 px-4 py-2 text-xs font-semibold text-[#f4dce3] transition hover:bg-[#4a1221]"
-              >
-                Edit piece
-              </button>
-            </div>
-          )}
-        </section>
-      </div>
-
-      {/* ADD / EDIT MODAL */}
-      {formOpen && (
-        <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-black/40 p-4">
-          <form
-            onSubmit={handleSubmit}
-            className="relative my-6 w-full max-w-2xl rounded-3xl bg-card p-6 shadow-2xl"
-          >
-            <button
-              type="button"
-              onClick={closeForm}
-              aria-label="Close"
-              className="absolute right-4 top-4 rounded-full border border-line p-2 text-ink hover:bg-brand-soft"
-            >
-              <X size={18} />
-            </button>
-
-            <div className="mb-5 flex items-center gap-3">
-              <div className="rounded-xl bg-brand-soft p-3 text-accent">
-                {editing ? <Pencil size={22} /> : <Plus size={22} />}
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold text-ink">
-                  {editing ? "Edit Clothing Item" : "Add Clothing Item"}
-                </h2>
-
-                <p className="text-sm text-muted">
-                  {editing
-                    ? "Update the details, photo, or laundry status."
-                    : "Add a new piece to your closet."}
-                </p>
+                  </tbody>
+                </table>
               </div>
             </div>
 
-            {formError && (
-              <p className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
-                {formError}
-              </p>
+            {/* SELECTED PIECE DETAILS */}
+            {selected && (
+              <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#713044]/60 bg-[#26070e]/80 p-4 shadow-lg">
+                <div className="h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-[#754052]/60">
+                  <ItemPhoto item={selected} />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#d98ca5]">
+                    {selected.type}
+                  </p>
+
+                  <h3 className="truncate text-lg font-bold text-white">
+                    {selected.name}
+                  </h3>
+
+                  <p className="text-xs text-[#c3a5ad]">
+                    {selected.color} · {selected.style || "No style specified"}
+                  </p>
+                </div>
+
+                <StatusBadge status={selected.status} />
+
+                <button
+                  type="button"
+                  onClick={() => openEdit(selected)}
+                  className="rounded-full border border-[#9a5267]/70 px-4 py-2 text-xs font-semibold text-[#f4dce3] transition hover:bg-[#4a1221]"
+                >
+                  Edit piece
+                </button>
+              </div>
             )}
+          </section>
+        </div>
 
-            <div className="grid gap-6 md:grid-cols-[220px_1fr]">
-              <PhotoPicker
-                file={photoFile}
-                existingUrl={editing ? editing.image_url : null}
-                removed={removePhoto}
-                onFile={(file) => {
-                  setPhotoFile(file);
-                  setRemovePhoto(false);
-                }}
-                onRemove={() => {
-                  setPhotoFile(null);
-                  setRemovePhoto(true);
-                }}
-              />
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <label className="mb-2 block text-sm font-medium text-ink">
-                    Clothing Name *
-                  </label>
-
-                  <input
-                    name="name"
-                    value={form.name}
-                    onChange={handleChange}
-                    placeholder="e.g. White Polo"
-                    maxLength={100}
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-ink">
-                    Type *
-                  </label>
-
-                  <select
-                    name="type"
-                    value={form.type}
-                    onChange={handleChange}
-                    className={inputClass}
-                  >
-                    <option value="">Select type</option>
-
-                    {types.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-ink">
-                    Color *
-                  </label>
-
-                  <input
-                    name="color"
-                    value={form.color}
-                    onChange={handleChange}
-                    placeholder="e.g. Black"
-                    maxLength={50}
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-ink">
-                    Style
-                  </label>
-
-                  <select
-                    name="style"
-                    value={form.style}
-                    onChange={handleChange}
-                    className={inputClass}
-                  >
-                    <option value="">Select style</option>
-
-                    {styles.map((style) => (
-                      <option key={style} value={style}>
-                        {style}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-ink">
-                    Laundry Status
-                  </label>
-
-                  <select
-                    name="status"
-                    value={form.status}
-                    onChange={handleChange}
-                    className={inputClass}
-                  >
-                    <option value="clean">Clean</option>
-                    <option value="worn">Currently Worn</option>
-                    <option value="laundry">In Laundry</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="submit"
-                disabled={saving}
-                className="flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
-              >
-                {editing ? <RefreshCw size={18} /> : <Plus size={18} />}
-
-                {saving
-                  ? "Saving..."
-                  : editing
-                    ? "Update Item"
-                    : "Add Item"}
-              </button>
-
+        {/* ADD / EDIT MODAL */}
+        {formOpen && (
+          <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-black/40 p-4">
+            <form
+              onSubmit={handleSubmit}
+              className="relative my-6 w-full max-w-2xl rounded-3xl bg-card p-6 shadow-2xl"
+            >
               <button
                 type="button"
                 onClick={closeForm}
-                className="flex items-center gap-2 rounded-xl border border-line bg-page px-5 py-3 font-semibold text-ink transition hover:bg-brand-soft"
+                aria-label="Close"
+                className="absolute right-4 top-4 rounded-full border border-line p-2 text-ink hover:bg-brand-soft"
               >
                 <X size={18} />
-                Cancel
               </button>
-            </div>
-          </form>
-        </div>
-      )}
-    </main>
+
+              <div className="mb-5 flex items-center gap-3">
+                <div className="rounded-xl bg-brand-soft p-3 text-accent">
+                  {editing ? <Pencil size={22} /> : <Plus size={22} />}
+                </div>
+
+                <div>
+                  <h2 className="text-xl font-bold text-ink">
+                    {editing ? "Edit Clothing Item" : "Add Clothing Item"}
+                  </h2>
+
+                  <p className="text-sm text-muted">
+                    {editing
+                      ? "Update the details, photo, or laundry status."
+                      : "Add a new piece to your closet."}
+                  </p>
+                </div>
+              </div>
+
+              {formError && (
+                <p className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
+                  {formError}
+                </p>
+              )}
+
+              <div className="grid gap-6 md:grid-cols-[220px_1fr]">
+                <PhotoPicker
+                  file={photoFile}
+                  existingUrl={editing ? editing.image_url : null}
+                  removed={removePhoto}
+                  onFile={(file) => {
+                    setPhotoFile(file);
+                    setRemovePhoto(false);
+                  }}
+                  onRemove={() => {
+                    setPhotoFile(null);
+                    setRemovePhoto(true);
+                  }}
+                />
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <label className="mb-2 block text-sm font-medium text-ink">
+                      Clothing Name *
+                    </label>
+
+                    <input
+                      name="name"
+                      value={form.name}
+                      onChange={handleChange}
+                      placeholder="e.g. White Polo"
+                      maxLength={100}
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-ink">
+                      Type *
+                    </label>
+
+                    <select
+                      name="type"
+                      value={form.type}
+                      onChange={handleChange}
+                      className={inputClass}
+                    >
+                      <option value="">Select type</option>
+
+                      {types.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-ink">
+                      Color *
+                    </label>
+
+                    <input
+                      name="color"
+                      value={form.color}
+                      onChange={handleChange}
+                      placeholder="e.g. Black"
+                      maxLength={50}
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-ink">
+                      Style
+                    </label>
+
+                    <select
+                      name="style"
+                      value={form.style}
+                      onChange={handleChange}
+                      className={inputClass}
+                    >
+                      <option value="">Select style</option>
+
+                      {styles.map((style) => (
+                        <option key={style} value={style}>
+                          {style}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-ink">
+                      Laundry Status
+                    </label>
+
+                    <select
+                      name="status"
+                      value={form.status}
+                      onChange={handleChange}
+                      className={inputClass}
+                    >
+                      <option value="clean">Clean</option>
+                      <option value="worn">Currently Worn</option>
+                      <option value="laundry">In Laundry</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-50"
+                >
+                  {editing ? <RefreshCw size={18} /> : <Plus size={18} />}
+
+                  {saving
+                    ? "Saving..."
+                    : editing
+                      ? "Update Item"
+                      : "Add Item"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={closeForm}
+                  className="flex items-center gap-2 rounded-xl border border-line bg-page px-5 py-3 font-semibold text-ink transition hover:bg-brand-soft"
+                >
+                  <X size={18} />
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </main>
+    </div>
   );
 }
