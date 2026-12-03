@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   Clock,
@@ -85,7 +86,12 @@ const getImage = (item) =>
    2D OUTFIT STYLING BOARD
 ----------------------------------- */
 
-function OutfitCanvas({ items = [], initialItems = [] }) {
+function OutfitCanvas({
+  items = [],
+  initialItems = [],
+  onSave,
+  saving = false,
+}) {
   const [layers, setLayers] = useState(() =>
     initialItems.map((item, index) => ({
       id: `${item.id}-${index}-${Date.now()}`,
@@ -194,6 +200,27 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
   }
 
   const imageItems = items.filter((item) => getImage(item));
+
+  // Get unique clothing items currently placed on the styling board.
+  const selectedItems = [
+    ...new Map(
+      layers.map((layer) => [layer.item.id, layer.item])
+    ).values(),
+  ];
+
+  // Save manually created outfit.
+  function handleSaveOutfit() {
+    if (selectedItems.length < 2 || saving) return;
+
+    const name = window.prompt("Give your outfit a name:");
+
+    if (!name || !name.trim()) return;
+
+    onSave?.({
+      name: name.trim(),
+      item_ids: selectedItems.map((item) => item.id),
+    });
+  }
 
   return (
     <section className="rounded-[24px] border border-[#713044]/60 bg-[#24070E]/65 p-5 shadow-[inset_0_3px_16px_rgba(0,0,0,0.55),0_16px_35px_rgba(0,0,0,0.22)] md:p-7">
@@ -395,6 +422,23 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
             ))}
           </div>
         )}
+      </div>
+
+      {/* SAVE MANUAL OUTFIT BUTTON */}
+      <div className="mt-6 border-t border-[#754052]/50 pt-5">
+        <button
+          type="button"
+          onClick={handleSaveOutfit}
+          disabled={saving || selectedItems.length < 2}
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#8f2947] px-5 py-3 text-xs font-bold text-white shadow-lg transition hover:bg-[#a83a59] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Check size={15} />
+          {saving ? "Saving Outfit..." : "Save Outfit"}
+        </button>
+
+        <p className="mt-2 text-center text-[10px] text-[#c49aa5]">
+          Add at least 2 clothing pieces to save your look.
+        </p>
       </div>
     </section>
   );
@@ -767,6 +811,41 @@ export default function PlannerPage() {
     }
   }
 
+  // Save a manually created outfit from the styling board.
+  async function saveCustomOutfit({ name, item_ids }) {
+    if (!name || item_ids.length < 2) {
+      setError("Please add at least 2 clothing pieces.");
+      return;
+    }
+
+    setSaving(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await createOutfit({
+        name,
+        item_ids,
+      });
+
+      setOutfits((current) => [
+        ...current,
+        response.data,
+      ]);
+
+      setMessage(`"${name}" has been saved to My Outfits!`);
+    } catch (err) {
+      console.error("Save custom outfit error:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Unable to save your outfit. Please try again."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
   useEffect(() => {
     loadAll();
 
@@ -1007,7 +1086,11 @@ export default function PlannerPage() {
 
         {activeTab === "planner" ? (
           <div className="space-y-6">
-            <OutfitCanvas items={allItems} />
+            <OutfitCanvas
+              items={allItems}
+              onSave={saveCustomOutfit}
+              saving={saving}
+            />
 
             <section className="flex flex-wrap items-center justify-between gap-3">
               <h2 className={`${headingFont} text-lg font-bold text-white`}>
@@ -1095,6 +1178,8 @@ export default function PlannerPage() {
               }
               items={allItems}
               initialItems={recommendedItems}
+              onSave={saveCustomOutfit}
+              saving={saving}
             />
 
             {recommendation && (
