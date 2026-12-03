@@ -1,6 +1,6 @@
+
 import { useEffect, useState } from "react";
 import {
-  Clock,
   Check,
   Repeat,
   Trash2,
@@ -46,7 +46,6 @@ function todayStr() {
 function addDays(n) {
   const d = new Date();
   d.setDate(d.getDate() + n);
-
   return toDateStr(d);
 }
 
@@ -57,7 +56,6 @@ function dateBadge(dateStr) {
     dow: d.toLocaleDateString(undefined, {
       weekday: "short",
     }).toUpperCase(),
-
     day: d.getDate(),
   };
 }
@@ -92,48 +90,56 @@ function formatTime(time) {
 }
 
 /* =========================================
-   OUTFIT THUMBNAIL
+   STATISTICS CARD
 ========================================= */
 
-function OutfitThumb({ items }) {
+function StatCard({ icon: Icon, label, value }) {
   return (
-    <div className="grid h-28 w-full grid-cols-2 gap-1.5 overflow-hidden rounded-xl border border-[#713044]/50 bg-[#24070E] p-2 shadow-[inset_0_3px_12px_rgba(0,0,0,0.6)]">
-      {items.slice(0, 4).map((item) => (
-        <div
-          key={item.id}
-          className="flex items-center justify-center rounded-lg border border-white/10 bg-[#521014]/65 text-[10px] font-bold uppercase text-[#e8cbd3]"
-        >
-          {item.type.slice(0, 3)}
-        </div>
-      ))}
+    <div className="rounded-2xl border border-[#713044]/60 bg-[#24070E]/75 p-5 shadow-[inset_0_3px_12px_rgba(0,0,0,0.4)] backdrop-blur-xl transition hover:-translate-y-1 hover:border-[#a45b70]/70">
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-medium uppercase tracking-wider text-[#c3a5ad]">
+          {label}
+        </p>
+
+        {Icon && (
+          <div className="rounded-xl border border-[#713044]/60 bg-[#521014]/60 p-2 text-[#e8bdca]">
+            <Icon size={17} />
+          </div>
+        )}
+      </div>
+
+      <h3 className="mt-4 text-3xl font-bold text-white">
+        {value}
+      </h3>
     </div>
   );
 }
 
 /* =========================================
-   STATISTICS CARD
+   OUTFIT THUMBNAIL
 ========================================= */
 
-function StatCard({ icon: Icon, label, value, hint }) {
+function OutfitThumb({ items = [] }) {
   return (
-    <div className="rounded-2xl border border-[#713044]/50 bg-[#24070E]/70 px-4 py-4 text-center shadow-[inset_0_2px_12px_rgba(0,0,0,0.5),0_6px_18px_rgba(0,0,0,0.2)] backdrop-blur-xl">
-      <div className="mb-2 flex justify-center text-[#d99aaa]">
-        <Icon size={19} />
-      </div>
-
-      <p className="text-xs font-medium text-[#e8cbd3]/75">
-        {label}
-      </p>
-
-      <p className="mt-1 text-2xl font-bold text-white">
-        {value}
-      </p>
-
-      {hint && (
-        <p className="mt-1 truncate text-[10px] text-[#c3a5ad]">
-          {hint}
-        </p>
-      )}
+    <div className="grid h-36 w-full grid-cols-2 gap-2 overflow-hidden rounded-xl border border-[#713044]/50 bg-[#24070E] p-2 shadow-[inset_0_3px_12px_rgba(0,0,0,0.6)]">
+      {items.slice(0, 4).map((item) => (
+        <div
+          key={item.id}
+          className="relative flex items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#521014]/65"
+        >
+          {item.image_url ? (
+            <img
+              src={item.image_url}
+              alt={item.name || item.type || "Clothing item"}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span className="text-[10px] font-semibold uppercase text-[#e8cbd3]">
+              {item.type || "No Image"}
+            </span>
+          )}
+        </div>
+      ))}
     </div>
   );
 }
@@ -154,8 +160,6 @@ function HistoryCard({ entry, onAgain, onDelete }) {
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-[#713044]/55 bg-[#24070E]/75 p-3 shadow-[inset_0_3px_14px_rgba(0,0,0,0.55),inset_0_-2px_10px_rgba(82,16,20,0.2),0_8px_20px_rgba(0,0,0,0.2)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-[#a45b70]/70 hover:bg-[#521014]/30">
-
-      {/* CARD TOP */}
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="max-w-[55%] truncate rounded-full border border-[#713044]/60 bg-[#521014]/50 px-3 py-1 text-[10px] font-semibold text-[#f0d8df]">
           {entry.activity || "Everyday"}
@@ -166,23 +170,22 @@ function HistoryCard({ entry, onAgain, onDelete }) {
         </span>
       </div>
 
-      {/* OUTFIT PREVIEW */}
-      <OutfitThumb items={entry.items} />
+      <OutfitThumb items={entry.items || []} />
 
-      {/* OUTFIT DETAILS */}
       <div className="mt-3">
         <h3 className="truncate text-sm font-bold text-white">
           {entry.outfit_name}
         </h3>
 
-        <p className="mt-1 text-[10px] text-[#c3a5ad]">
-          {details || "Outfit worn"}
-        </p>
+        {details && (
+          <p className="mt-1 text-[10px] text-[#c3a5ad]">
+            {details}
+          </p>
+        )}
       </div>
 
-      {/* CLOTHING ITEMS */}
       <div className="mt-3 flex flex-wrap gap-1">
-        {entry.items.map((item) => (
+        {entry.items?.map((item) => (
           <span
             key={item.id}
             className="max-w-full truncate rounded-full border border-[#713044]/50 bg-[#521014]/35 px-2 py-1 text-[9px] text-[#e8cbd3]"
@@ -192,7 +195,6 @@ function HistoryCard({ entry, onAgain, onDelete }) {
         ))}
       </div>
 
-      {/* CARD ACTIONS */}
       <div className="mt-4 flex items-center justify-between gap-2">
         <span className="text-[10px] text-[#c3a5ad]">
           <Check size={11} className="mr-1 inline" />
@@ -234,7 +236,7 @@ function WearAgainModal({ entry, onClose, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const notClean = entry.items.filter(
+  const notClean = (entry.items || []).filter(
     (item) => item.status !== "clean"
   );
 
@@ -278,7 +280,6 @@ function WearAgainModal({ entry, onClose, onSaved }) {
       }}
     >
       <div className="relative w-full max-w-md rounded-3xl border border-[#713044]/60 bg-gradient-to-br from-[#521014] to-[#24070E] p-6 text-white shadow-[inset_0_3px_15px_rgba(0,0,0,0.45),0_20px_50px_rgba(0,0,0,0.5)]">
-
         <button
           type="button"
           onClick={onClose}
@@ -300,18 +301,13 @@ function WearAgainModal({ entry, onClose, onSaved }) {
           {entry.outfit_name}
         </h2>
 
-        <p className="mb-5 mt-1 text-sm leading-relaxed text-[#e8cbd3]/70">
-          Pick a new day and we'll add this look to your planner
-          {entry.activity ? ` for ${entry.activity}` : ""}.
-        </p>
-
         {error && (
-          <p className="mb-4 rounded-xl border border-red-300/20 bg-red-950/40 p-3 text-sm text-red-200">
+          <p className="mb-4 mt-4 rounded-xl border border-red-300/20 bg-red-950/40 p-3 text-sm text-red-200">
             {error}
           </p>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="mt-5 grid grid-cols-2 gap-3">
           <div>
             <label className="mb-2 block text-sm font-medium text-[#f0d8df]">
               New date
@@ -388,7 +384,7 @@ export default function HistoryPage() {
 
       const response = await getSchedules("worn");
 
-      setHistory(response.data);
+      setHistory(Array.isArray(response.data) ? response.data : []);
       setError("");
     } catch (err) {
       setError("Unable to load your outfit history.");
@@ -429,14 +425,14 @@ export default function HistoryPage() {
   /* FILTER OPTIONS */
 
   const activities = [
-    ...new Set(
-      history.map((h) => h.activity).filter(Boolean)
-    ),
+    ...new Set(history.map((h) => h.activity).filter(Boolean)),
   ].sort();
 
   const months = [
     ...new Set(
-      history.map((h) => h.schedule_date.slice(0, 7))
+      history
+        .map((h) => h.schedule_date?.slice(0, 7))
+        .filter(Boolean)
     ),
   ].sort().reverse();
 
@@ -447,7 +443,7 @@ export default function HistoryPage() {
   const filtered = history.filter((h) => {
     const matchesSearch =
       !query ||
-      h.outfit_name.toLowerCase().includes(query) ||
+      (h.outfit_name || "").toLowerCase().includes(query) ||
       (h.activity || "").toLowerCase().includes(query);
 
     const matchesActivity =
@@ -455,13 +451,9 @@ export default function HistoryPage() {
 
     const matchesMonth =
       !monthFilter ||
-      h.schedule_date.startsWith(monthFilter);
+      h.schedule_date?.startsWith(monthFilter);
 
-    return (
-      matchesSearch &&
-      matchesActivity &&
-      matchesMonth
-    );
+    return matchesSearch && matchesActivity && matchesMonth;
   });
 
   /* GROUP BY MONTH */
@@ -470,7 +462,7 @@ export default function HistoryPage() {
     .map((month) => ({
       month,
       entries: filtered.filter((h) =>
-        h.schedule_date.startsWith(month)
+        h.schedule_date?.startsWith(month)
       ),
     }))
     .filter((group) => group.entries.length > 0);
@@ -480,12 +472,14 @@ export default function HistoryPage() {
   const counts = {};
 
   history.forEach((h) => {
-    counts[h.outfit_id] = counts[h.outfit_id] || {
+    const id = h.outfit_id ?? h.id;
+
+    counts[id] = counts[id] || {
       name: h.outfit_name,
       times: 0,
     };
 
-    counts[h.outfit_id].times += 1;
+    counts[id].times += 1;
   });
 
   const mostWorn = Object.values(counts).sort(
@@ -496,15 +490,21 @@ export default function HistoryPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#24070E] p-8 text-center text-white">
-        Loading your Style Archive...
+      <main className="flex min-h-screen items-center justify-center bg-[#24070E] text-white">
+        <div className="text-center">
+          <Sparkles
+            className="mx-auto mb-3 animate-pulse text-[#d99aaa]"
+            size={28}
+          />
+          <p className="text-sm tracking-widest text-[#e8cbd3]">
+            LOADING...
+          </p>
+        </div>
       </main>
     );
   }
 
-  /* =========================================
-     PAGE DESIGN
-  ========================================= */
+  /* PAGE DESIGN */
 
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-[#24070E] via-[#35080F] to-[#24070E] text-white">
@@ -513,18 +513,10 @@ export default function HistoryPage() {
 
           {/* PAGE TITLE */}
 
-          <section className="mb-8 text-center">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.35em] text-[#c58a9b]">
-              SLAYDAY · YOUR OUTFIT JOURNEY
-            </p>
-
-            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          <section className="mb-10 text-center">
+            <h1 className="text-5xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-7xl">
               Style Archive
             </h1>
-
-            <p className="mt-2 text-xs text-[#c3a5ad]">
-              A collection of looks you've loved and worn.
-            </p>
           </section>
 
           {/* ERROR MESSAGE */}
@@ -572,9 +564,7 @@ export default function HistoryPage() {
 
               <select
                 value={activityFilter}
-                onChange={(e) =>
-                  setActivityFilter(e.target.value)
-                }
+                onChange={(e) => setActivityFilter(e.target.value)}
                 className="rounded-xl border border-[#713044]/70 bg-[#24070E] px-4 py-3 text-xs text-[#ead8de] outline-none focus:border-[#b46b80]"
               >
                 <option value="">All Occasions</option>
@@ -588,9 +578,7 @@ export default function HistoryPage() {
 
               <select
                 value={monthFilter}
-                onChange={(e) =>
-                  setMonthFilter(e.target.value)
-                }
+                onChange={(e) => setMonthFilter(e.target.value)}
                 className="rounded-xl border border-[#713044]/70 bg-[#24070E] px-4 py-3 text-xs text-[#ead8de] outline-none focus:border-[#b46b80]"
               >
                 <option value="">All Months</option>
@@ -623,7 +611,6 @@ export default function HistoryPage() {
               icon={Sparkles}
               label="Most Worn"
               value={mostWorn ? mostWorn.times : 0}
-              hint={mostWorn ? mostWorn.name : "No outfit yet"}
             />
           </section>
 
@@ -640,9 +627,8 @@ export default function HistoryPage() {
                 Your Style Archive is Empty
               </h2>
 
-              <p className="mx-auto mt-2 max-w-md text-sm text-[#c3a5ad]">
-                Your worn outfits will appear here once you mark
-                them as worn in your Outfit Planner.
+              <p className="mt-2 text-sm text-[#c3a5ad]">
+                Once you mark an outfit as worn, it will appear here.
               </p>
             </div>
           ) : groups.length === 0 ? (
@@ -650,15 +636,11 @@ export default function HistoryPage() {
               No outfit history matches your search.
             </div>
           ) : (
-
             /* MONTHLY ARCHIVE */
 
             <div className="space-y-8">
               {groups.map((group) => (
                 <section key={group.month}>
-
-                  {/* MONTH TITLE */}
-
                   <div className="mb-4 flex items-center gap-3">
                     <h2 className="text-lg font-bold text-[#f4e3e8]">
                       {formatMonth(group.month)}
@@ -666,8 +648,6 @@ export default function HistoryPage() {
 
                     <div className="h-px flex-1 bg-gradient-to-r from-[#713044]/70 to-transparent" />
                   </div>
-
-                  {/* OUTFIT CARDS */}
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     {group.entries.map((entry) => (
@@ -697,7 +677,6 @@ export default function HistoryPage() {
               }}
             />
           )}
-
         </div>
       </main>
 

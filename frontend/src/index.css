@@ -1,7 +1,6 @@
 
 @import "tailwindcss";
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap');
 @theme inline {
   --color-page: var(--page);
   --color-card: var(--card);
@@ -48,7 +47,7 @@
     margin: 0;
     overflow-x: hidden;
     color: var(--ink);
-    font-family: Inter, Montserrat, Arial, sans-serif;
+    font-family: Poppins, Montserrat, Arial, sans-serif;
 
     background:
       radial-gradient(
@@ -64,6 +63,15 @@
       );
 
     background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: Montserrat, Poppins, Arial, sans-serif;
   }
 
   #root {

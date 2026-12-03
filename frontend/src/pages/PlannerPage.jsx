@@ -1,13 +1,36 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
-  Clock, MoreHorizontal, Check, X, Sparkles, Trash2, CalendarDays,
-  Shirt, Cloud, Plus, Minus, RotateCw, RotateCcw, MoveUp, MoveDown
+  Clock,
+  MoreHorizontal,
+  Check,
+  X,
+  Sparkles,
+  Trash2,
+  CalendarDays,
+  Shirt,
+  Cloud,
+  Plus,
+  Minus,
+  RotateCw,
+  RotateCcw,
+  MoveUp,
+  MoveDown,
 } from "lucide-react";
+
+import logo from "../assets/Glossy_Cherry_SlayDay_Wordmark.png";
+
 import {
-  getSchedules, createSchedule, markScheduleWorn, deleteSchedule,
-  getOutfits, createOutfit, getItems, getWeather, imageUrl
+  getSchedules,
+  createSchedule,
+  markScheduleWorn,
+  deleteSchedule,
+  getOutfits,
+  createOutfit,
+  getItems,
+  getWeather,
+  imageUrl,
 } from "../services/api";
+
 import { getWeatherOutfit, ACTIVITIES } from "../utils/weatherOutfit";
 import WeatherIcon from "../components/WeatherIcon";
 
@@ -17,7 +40,7 @@ const NEUTRAL_DAY = {
   rainChance: 0,
   rainy: false,
   condition: "Partly cloudy",
-  code: 2
+  code: 2,
 };
 
 const inputClass =
@@ -27,26 +50,31 @@ const headingFont = "font-['Montserrat']";
 
 const todayStr = () => {
   const d = new Date();
+
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
 const addDays = (n) => {
   const d = new Date();
   d.setDate(d.getDate() + n);
+
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
 const dateBadge = (value) => {
   const d = new Date(`${value}T00:00:00`);
+
   return {
     day: d.getDate(),
-    dow: d.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase()
+    dow: d.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase(),
   };
 };
 
 const formatTime = (value) => {
   if (!value) return "";
+
   const [h, m] = value.split(":").map(Number);
+
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
 };
 
@@ -65,7 +93,7 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
       x: 30 + (index % 3) * 110,
       y: 35 + Math.floor(index / 3) * 100,
       width: 125,
-      rotation: 0
+      rotation: 0,
     }))
   );
 
@@ -83,7 +111,7 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
       x: 35 + (layers.length % 4) * 35,
       y: 35 + (layers.length % 4) * 30,
       width: 125,
-      rotation: 0
+      rotation: 0,
     };
 
     setLayers((current) => [...current, newLayer]);
@@ -102,12 +130,14 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
     setLayers((current) =>
       current.filter((layer) => layer.id !== selectedId)
     );
+
     setSelectedId(null);
   }
 
   function moveLayer(direction) {
     setLayers((current) => {
       const index = current.findIndex((layer) => layer.id === selectedId);
+
       if (index < 0) return current;
 
       const next = [...current];
@@ -116,6 +146,7 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
       if (target < 0 || target >= next.length) return current;
 
       [next[index], next[target]] = [next[target], next[index]];
+
       return next;
     });
   }
@@ -133,7 +164,7 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
       startX: event.clientX,
       startY: event.clientY,
       originalX: layer.x,
-      originalY: layer.y
+      originalY: layer.y,
     });
 
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -151,7 +182,7 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
           ? {
               ...layer,
               x: Math.max(0, dragging.originalX + dx),
-              y: Math.max(0, dragging.originalY + dy)
+              y: Math.max(0, dragging.originalY + dy),
             }
           : layer
       )
@@ -161,6 +192,8 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
   function stopDrag() {
     setDragging(null);
   }
+
+  const imageItems = items.filter((item) => getImage(item));
 
   return (
     <section className="rounded-[24px] border border-[#713044]/60 bg-[#24070E]/65 p-5 shadow-[inset_0_3px_16px_rgba(0,0,0,0.55),0_16px_35px_rgba(0,0,0,0.22)] md:p-7">
@@ -182,8 +215,11 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
         onClick={() => setSelectedId(null)}
       >
         {layers.length === 0 && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2">
             <Shirt size={30} className="text-[#d99aaa]" />
+            <p className="text-xs text-[#c49aa5]">
+              Add pieces from your wardrobe below
+            </p>
           </div>
         )}
 
@@ -209,7 +245,7 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
                 top: layer.y,
                 width: layer.width,
                 zIndex: index + 1,
-                transform: `rotate(${layer.rotation}deg)`
+                transform: `rotate(${layer.rotation}deg)`,
               }}
             >
               <img
@@ -251,7 +287,7 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
               type="button"
               onClick={() =>
                 updateSelected({
-                  width: Math.max(65, selectedLayer.width - 10)
+                  width: Math.max(65, selectedLayer.width - 10),
                 })
               }
               className="rounded-lg border border-[#754052]/70 p-2 text-[#f4dce3] hover:bg-white/10"
@@ -264,7 +300,7 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
               type="button"
               onClick={() =>
                 updateSelected({
-                  width: Math.min(230, selectedLayer.width + 10)
+                  width: Math.min(230, selectedLayer.width + 10),
                 })
               }
               className="rounded-lg border border-[#754052]/70 p-2 text-[#f4dce3] hover:bg-white/10"
@@ -277,7 +313,7 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
               type="button"
               onClick={() =>
                 updateSelected({
-                  rotation: selectedLayer.rotation - 15
+                  rotation: selectedLayer.rotation - 15,
                 })
               }
               className="rounded-lg border border-[#754052]/70 p-2 text-[#f4dce3] hover:bg-white/10"
@@ -290,7 +326,7 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
               type="button"
               onClick={() =>
                 updateSelected({
-                  rotation: selectedLayer.rotation + 15
+                  rotation: selectedLayer.rotation + 15,
                 })
               }
               className="rounded-lg border border-[#754052]/70 p-2 text-[#f4dce3] hover:bg-white/10"
@@ -325,13 +361,16 @@ function OutfitCanvas({ items = [], initialItems = [] }) {
           Your wardrobe
         </h3>
 
-        {items.filter((item) => getImage(item)).length === 0 ? (
+        {imageItems.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#754052]/70 p-5 text-center">
             <Shirt size={22} className="mx-auto text-[#d99aaa]" />
+            <p className="mt-2 text-xs text-[#c49aa5]">
+              Your clothing items will appear here.
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
-            {items.filter((item) => getImage(item)).map((item) => (
+            {imageItems.map((item) => (
               <button
                 type="button"
                 key={item.id}
@@ -424,8 +463,14 @@ function ForecastCard({ forecast, loading, location }) {
 ----------------------------------- */
 
 function RecommendationModal({
-  result, forecast, weatherLoading, location,
-  onClose, onSave, onSchedule, saving
+  result,
+  forecast,
+  weatherLoading,
+  location,
+  onClose,
+  onSave,
+  onSchedule,
+  saving,
 }) {
   if (!result) return null;
 
@@ -528,6 +573,7 @@ function ScheduleRecommendationModal({ onClose, onConfirm, saving }) {
           <h3 className="text-lg font-bold text-white">
             Schedule your fit
           </h3>
+
           <button
             onClick={onClose}
             className="rounded-full border border-white/20 p-2 text-white"
@@ -536,7 +582,10 @@ function ScheduleRecommendationModal({ onClose, onConfirm, saving }) {
           </button>
         </div>
 
-        <label className="mb-2 block text-xs text-[#e5cbd2]">Date</label>
+        <label className="mb-2 block text-xs text-[#e5cbd2]">
+          Date
+        </label>
+
         <input
           type="date"
           min={todayStr()}
@@ -548,6 +597,7 @@ function ScheduleRecommendationModal({ onClose, onConfirm, saving }) {
         <label className="mb-2 block text-xs text-[#e5cbd2]">
           Time (optional)
         </label>
+
         <input
           type="time"
           value={time}
@@ -558,13 +608,16 @@ function ScheduleRecommendationModal({ onClose, onConfirm, saving }) {
         <label className="mb-2 block text-xs text-[#e5cbd2]">
           Activity
         </label>
+
         <select
           value={activity}
           onChange={(e) => setActivity(e.target.value)}
           className={`${inputClass} mb-5`}
         >
           {Object.keys(ACTIVITIES).map((name) => (
-            <option key={name} value={name}>{name}</option>
+            <option key={name} value={name}>
+              {name}
+            </option>
           ))}
         </select>
 
@@ -585,15 +638,22 @@ function ScheduleRecommendationModal({ onClose, onConfirm, saving }) {
 ----------------------------------- */
 
 function ScheduleCard({
-  schedule, today, menuOpen, onToggleMenu, onWorn, onDelete
+  schedule,
+  today,
+  menuOpen,
+  onToggleMenu,
+  onWorn,
+  onDelete,
 }) {
   const badge = dateBadge(schedule.schedule_date);
   const overdue = schedule.schedule_date < today;
 
   const details = [
     schedule.activity,
-    formatTime(schedule.schedule_time)
-  ].filter(Boolean).join(" · ");
+    formatTime(schedule.schedule_time),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <article className="relative flex items-center gap-4 rounded-2xl border border-[#713044]/55 bg-[#24070E]/65 p-4 pr-12 shadow-[inset_0_2px_12px_rgba(0,0,0,.3)]">
@@ -675,37 +735,33 @@ export default function PlannerPage() {
   const today = todayStr();
 
   const forecastByDate = useMemo(
-    () => Object.fromEntries(
-      (weather?.daily || []).map((d) => [d.date, d])
-    ),
+    () =>
+      Object.fromEntries(
+        (weather?.daily || []).map((d) => [d.date, d])
+      ),
     [weather]
   );
 
-  // Use today's forecast. Fall back to the first available forecast day.
   const todayForecast =
     forecastByDate[today] || weather?.daily?.[0] || null;
 
   async function loadAll() {
     try {
-      const [
-        scheduleRes,
-        outfitRes,
-        cleanRes,
-        allRes
-      ] = await Promise.all([
-        getSchedules("planned"),
-        getOutfits(),
-        getItems({ status: "clean" }),
-        getItems()
-      ]);
+      const [scheduleRes, outfitRes, cleanRes, allRes] =
+        await Promise.all([
+          getSchedules("planned"),
+          getOutfits(),
+          getItems({ status: "clean" }),
+          getItems(),
+        ]);
 
       setSchedules(scheduleRes.data || []);
       setOutfits(outfitRes.data || []);
       setCleanItems(cleanRes.data || []);
       setAllItems(allRes.data || []);
     } catch (err) {
-      console.error(err);
-      setError("Unable to load your planner.");
+      console.error("Planner loading error:", err);
+      setError("Unable to load your planner. Please check your connection.");
     } finally {
       setLoading(false);
     }
@@ -729,6 +785,7 @@ export default function PlannerPage() {
 
   function generateRecommendation() {
     setError("");
+    setMessage("");
 
     if (cleanItems.length < 2) {
       setError("You need at least 2 clean items in your wardrobe first.");
@@ -737,8 +794,6 @@ export default function PlannerPage() {
 
     const forecast = todayForecast;
 
-    // The fallback is used only by the recommendation algorithm,
-    // never displayed as an actual weather forecast.
     const outfit = getWeatherOutfit(
       forecast || NEUTRAL_DAY,
       cleanItems,
@@ -766,7 +821,7 @@ export default function PlannerPage() {
     try {
       const response = await createOutfit({
         name: `${activity} look · ${new Date().toLocaleDateString()}`,
-        item_ids: chosen.map((i) => i.id)
+        item_ids: chosen.map((i) => i.id),
       });
 
       setOutfits((current) => [...current, response.data]);
@@ -774,6 +829,7 @@ export default function PlannerPage() {
       setRecommendation(null);
     } catch (err) {
       console.error(err);
+
       setError(
         err.response?.data?.message || "Unable to save this outfit."
       );
@@ -785,7 +841,7 @@ export default function PlannerPage() {
   async function scheduleRecommendation({
     date,
     time,
-    activity: selectedActivity
+    activity: selectedActivity,
   }) {
     if (!recommendation) return;
 
@@ -800,22 +856,24 @@ export default function PlannerPage() {
     try {
       const response = await createOutfit({
         name: `${selectedActivity} look · ${new Date(`${date}T00:00:00`).toLocaleDateString()}`,
-        item_ids: chosen.map((i) => i.id)
+        item_ids: chosen.map((i) => i.id),
       });
 
       await createSchedule({
         outfit_id: response.data.id,
         schedule_date: date,
         schedule_time: time || null,
-        activity: selectedActivity
+        activity: selectedActivity,
       });
 
       setRecommendation(null);
       setScheduleModalOpen(false);
       setMessage("Your recommended outfit has been scheduled.");
-      loadAll();
+
+      await loadAll();
     } catch (err) {
       console.error(err);
+
       setError(
         err.response?.data?.message || "Unable to schedule this outfit."
       );
@@ -832,8 +890,9 @@ export default function PlannerPage() {
     try {
       await markScheduleWorn(schedule.id);
       setMessage("Marked as worn.");
-      loadAll();
-    } catch {
+      await loadAll();
+    } catch (err) {
+      console.error(err);
       setError("Unable to update the plan.");
     }
   }
@@ -846,26 +905,46 @@ export default function PlannerPage() {
     try {
       await deleteSchedule(schedule.id);
       setMessage("Plan deleted.");
-      loadAll();
-    } catch {
+      await loadAll();
+    } catch (err) {
+      console.error(err);
       setError("Unable to delete the plan.");
     }
   }
 
+  const recommendedItems =
+    recommendation?.outfit?.picks
+      ?.filter((pick) => pick.item)
+      .map((pick) => pick.item) || [];
+
   if (loading) {
     return (
-      <p className="p-8 text-sm text-[#d7b5bf]">
-        Loading planner...
-      </p>
+      <main className="flex min-h-screen flex-col bg-[#1b0309]">
+        <div className="flex flex-1 items-center justify-center p-8">
+          <p className="text-sm text-[#d7b5bf]">
+            Loading planner...
+          </p>
+        </div>
+
+        <footer className="w-full border-t border-[#713044]/50 bg-[#24040A]/90 backdrop-blur-xl">
+          <div className="mx-auto flex min-h-[76px] max-w-7xl flex-col items-center justify-between gap-3 px-6 py-4 sm:flex-row sm:px-10">
+            <img
+              src={logo}
+              alt="SlayDay"
+              className="h-10 w-auto object-contain"
+            />
+
+            <p className="text-center text-[11px] tracking-wide text-[#c3a5ad]">
+              © {new Date().getFullYear()} SlayDay. All rights reserved.
+            </p>
+          </div>
+        </footer>
+      </main>
     );
   }
 
-  const recommendedItems = recommendation?.outfit?.picks
-    ?.filter((pick) => pick.item)
-    .map((pick) => pick.item) || [];
-
   return (
-    <main className="relative mx-auto w-full max-w-6xl px-5 pb-16 pt-8 font-['Poppins'] md:px-8">
+    <main className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col px-5 pb-16 pt-8 font-['Poppins'] md:px-8">
       {menuId !== null && (
         <button
           type="button"
@@ -890,126 +969,158 @@ export default function PlannerPage() {
       {message && (
         <div className="mb-4 flex items-center justify-between rounded-xl border border-[#8d4a5d]/50 bg-[#521014]/40 p-3 text-xs text-[#f4dce3]">
           {message}
-          <button onClick={() => setMessage("")} aria-label="Dismiss">
+
+          <button
+            onClick={() => setMessage("")}
+            aria-label="Dismiss"
+          >
             <X size={14} />
           </button>
         </div>
       )}
 
-      {activeTab === "planner" ? (
-        <div className="space-y-6">
-          <OutfitCanvas items={allItems} />
+      <div className="flex-1">
+        {/* PAGE TABS */}
+        <div className="mb-6 flex gap-2 border-b border-[#713044]/50 pb-3">
+          <button
+            onClick={() => setActiveTab("planner")}
+            className={`rounded-full px-5 py-2 text-xs font-semibold transition ${
+              activeTab === "planner"
+                ? "bg-[#713044] text-white"
+                : "text-[#d8b8c1] hover:bg-white/5"
+            }`}
+          >
+            Outfit Planner
+          </button>
 
-          <section className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className={`${headingFont} text-lg font-bold text-white`}>
-              Your planned outfits
+          <button
+            onClick={() => setActiveTab("recommendations")}
+            className={`rounded-full px-5 py-2 text-xs font-semibold transition ${
+              activeTab === "recommendations"
+                ? "bg-[#713044] text-white"
+                : "text-[#d8b8c1] hover:bg-white/5"
+            }`}
+          >
+            Recommendations
+          </button>
+        </div>
+
+        {activeTab === "planner" ? (
+          <div className="space-y-6">
+            <OutfitCanvas items={allItems} />
+
+            <section className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className={`${headingFont} text-lg font-bold text-white`}>
+                Your planned outfits
+              </h2>
+            </section>
+
+            {schedules.length === 0 ? (
+              <div className="rounded-2xl border border-[#713044]/60 bg-[#24070E]/65 p-8 text-center">
+                <CalendarDays
+                  size={30}
+                  className="mx-auto mb-3 text-[#d99aaa]"
+                />
+
+                <p className="text-sm font-semibold text-white">
+                  Nothing planned yet.
+                </p>
+
+                <button
+                  onClick={() => setActiveTab("recommendations")}
+                  className="mt-4 rounded-full bg-[#8f2947] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#a83a59]"
+                >
+                  Get outfit recommendation
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {schedules.map((s) => (
+                  <ScheduleCard
+                    key={s.id}
+                    schedule={s}
+                    today={today}
+                    menuOpen={menuId === s.id}
+                    onToggleMenu={() =>
+                      setMenuId(menuId === s.id ? null : s.id)
+                    }
+                    onWorn={() => handleWorn(s)}
+                    onDelete={() => handleDelete(s)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <section className="space-y-5">
+            <h2 className={`${headingFont} text-xl font-extrabold text-white`}>
+              Outfit Recommendations
             </h2>
-          </section>
 
-          {schedules.length === 0 ? (
-            <div className="rounded-2xl border border-[#713044]/60 bg-[#24070E]/65 p-8 text-center">
-              <CalendarDays
-                size={30}
-                className="mx-auto mb-3 text-[#d99aaa]"
-              />
-              <p className="text-sm font-semibold text-white">
-                Nothing planned yet.
-              </p>
+            <div className="rounded-2xl border border-[#713044]/60 bg-[#24070E]/65 p-4 md:p-5">
+              <label className="mb-2 block text-xs font-semibold text-[#f2dfe5]">
+                What are you dressing for?
+              </label>
+
+              <div className="flex flex-wrap gap-2">
+                {Object.keys(ACTIVITIES).map((name) => (
+                  <button
+                    key={name}
+                    onClick={() => setActivity(name)}
+                    className={`rounded-full border px-4 py-2 text-[10px] font-semibold ${
+                      activity === name
+                        ? "border-[#b77a8a] bg-[#713044] text-white"
+                        : "border-[#754052]/70 text-[#d8b8c1] hover:bg-white/5"
+                    }`}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+
               <button
-                onClick={() => setActiveTab("recommendations")}
-                className="mt-4 rounded-full bg-[#8f2947] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#a83a59]"
+                onClick={generateRecommendation}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#8f2947] px-5 py-3 text-xs font-bold text-white hover:bg-[#a83a59]"
               >
-                Get outfit recommendation
+                <Sparkles size={15} />
+                Generate my outfit
               </button>
             </div>
-          ) : (
-            <div className="space-y-3">
-              {schedules.map((s) => (
-                <ScheduleCard
-                  key={s.id}
-                  schedule={s}
-                  today={today}
-                  menuOpen={menuId === s.id}
-                  onToggleMenu={() =>
-                    setMenuId(menuId === s.id ? null : s.id)
-                  }
-                  onWorn={() => handleWorn(s)}
-                  onDelete={() => handleDelete(s)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      ) : (
-        <section className="space-y-5">
-          <h2 className={`${headingFont} text-xl font-extrabold text-white`}>
-            Outfit Recommendations
-          </h2>
 
-          {/* Removed the extra forecast card from this tab. */}
+            <OutfitCanvas
+              key={
+                recommendation
+                  ? "recommended-outfit"
+                  : "empty-recommendation"
+              }
+              items={allItems}
+              initialItems={recommendedItems}
+            />
 
-          <div className="rounded-2xl border border-[#713044]/60 bg-[#24070E]/65 p-4 md:p-5">
-            <label className="mb-2 block text-xs font-semibold text-[#f2dfe5]">
-              What are you dressing for?
-            </label>
-
-            <div className="flex flex-wrap gap-2">
-              {Object.keys(ACTIVITIES).map((name) => (
+            {recommendation && (
+              <div className="flex justify-end">
                 <button
-                  key={name}
-                  onClick={() => setActivity(name)}
-                  className={`rounded-full border px-4 py-2 text-[10px] font-semibold ${
-                    activity === name
-                      ? "border-[#b77a8a] bg-[#713044] text-white"
-                      : "border-[#754052]/70 text-[#d8b8c1] hover:bg-white/5"
-                  }`}
+                  onClick={() => setRecommendation({ ...recommendation })}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#9a5267]/70 px-4 py-2.5 text-xs font-semibold text-[#f4dce3] hover:bg-white/10"
                 >
-                  {name}
+                  View outfit recommendation
                 </button>
-              ))}
-            </div>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
 
-            <button
-              onClick={generateRecommendation}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#8f2947] px-5 py-3 text-xs font-bold text-white hover:bg-[#a83a59]"
-            >
-              <Sparkles size={15} />
-              Generate my outfit
-            </button>
-          </div>
-
-          <OutfitCanvas
-            key={recommendation ? "recommended-outfit" : "empty-recommendation"}
-            items={allItems}
-            initialItems={recommendedItems}
+      {/* SLAYDAY GLOBAL FOOTER */}
+      <footer className="mt-12 w-full border-t border-[#713044]/50 bg-[#24040A]/90 backdrop-blur-xl">
+        <div className="mx-auto flex min-h-[76px] max-w-7xl flex-col items-center justify-between gap-3 px-6 py-4 sm:flex-row sm:px-10">
+          <img
+            src={logo}
+            alt="SlayDay"
+            className="h-10 w-auto object-contain"
           />
 
-          {recommendation && (
-            <div className="flex justify-end">
-              <button
-                onClick={() => setRecommendation({ ...recommendation })}
-                className="inline-flex items-center gap-2 rounded-full border border-[#9a5267]/70 px-4 py-2.5 text-xs font-semibold text-[#f4dce3] hover:bg-white/10"
-              >
-                View outfit recommendation
-              </button>
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* FOOTER */}
-      <footer className="mt-16 border-t border-[#713044]/50 px-4 pb-8 pt-7">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
-          <div>
-            <h3 className={`${headingFont} text-sm font-extrabold tracking-wide text-white`}>
-              SLAYDAY<span className="text-[#d99aaa]">.</span>
-            </h3>
-            <p className="mt-1 text-[10px] text-[#c9a8b2]">
-              Your wardrobe, your style, your everyday slay.
-            </p>
-          </div>
-
-          <p className="text-[10px] text-[#a9828e]">
+          <p className="text-center text-[11px] tracking-wide text-[#c3a5ad]">
             © {new Date().getFullYear()} SlayDay. All rights reserved.
           </p>
         </div>
@@ -1018,7 +1129,9 @@ export default function PlannerPage() {
       {/* FLOATING OUTFIT RECOMMENDATION BUTTON */}
       <button
         onClick={() =>
-          setActiveTab(activeTab === "recommendations" ? "planner" : "recommendations")
+          setActiveTab(
+            activeTab === "recommendations" ? "planner" : "recommendations"
+          )
         }
         className="fixed bottom-7 right-7 z-40 flex items-center gap-2 rounded-full border border-[#754052]/70 bg-[#713044] px-5 py-3 text-xs font-bold text-white shadow-xl transition hover:bg-[#8f2947]"
       >
