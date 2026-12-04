@@ -12,10 +12,14 @@ const scheduleRoutes = require("./routes/schedule");
 const dashboardRoutes = require("./routes/dashboard");
 const weatherRoutes = require("./routes/weather");
 
-// Siguraduhing kumpleto ang .env bago mag-start
-const missing = ["DB_HOST", "DB_USER", "DB_NAME", "JWT_SECRET"].filter(
-  (key) => !process.env[key]
-);
+const hasDatabaseUrl = !!process.env.DATABASE_URL;
+
+const missing = [
+  ...(!hasDatabaseUrl
+    ? ["DB_HOST", "DB_USER", "DB_NAME"]
+    : []),
+  "JWT_SECRET",
+].filter((key) => !process.env[key]);
 if (missing.length > 0) {
   console.error(`Missing in backend/.env: ${missing.join(", ")}`);
   process.exit(1);
