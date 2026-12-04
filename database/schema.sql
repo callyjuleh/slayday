@@ -1,0 +1,51 @@
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(150) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS clothing_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  type VARCHAR(50) NOT NULL,
+  color VARCHAR(50) NOT NULL,
+  style VARCHAR(50),
+  status ENUM('clean','worn','laundry') DEFAULT 'clean',
+  image_url VARCHAR(255) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS outfits (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS outfit_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  outfit_id INT NOT NULL,
+  item_id INT NOT NULL,
+  UNIQUE (outfit_id, item_id),
+  FOREIGN KEY (outfit_id) REFERENCES outfits(id) ON DELETE CASCADE,
+  FOREIGN KEY (item_id) REFERENCES clothing_items(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS schedules (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  outfit_id INT NOT NULL,
+  schedule_date DATE NOT NULL,
+  schedule_time TIME NULL,
+  activity VARCHAR(150),
+  notes TEXT,
+  status ENUM('planned','worn') DEFAULT 'planned',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (outfit_id) REFERENCES outfits(id) ON DELETE CASCADE
+);

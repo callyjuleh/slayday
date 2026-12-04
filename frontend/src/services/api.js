@@ -1,8 +1,7 @@
-
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:5000/api",
+  baseURL: `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api`,
 });
 
 api.interceptors.request.use((config) => {
@@ -172,7 +171,7 @@ export const getWeather = async () => {
 };
 
 // Para sa mga litrato ng damit
-const API_ORIGIN = "http://localhost:5000";
+const API_ORIGIN = import.meta.env.VITE_API_URL || "http://localhost:5000";
 export const imageUrl = (path) => (path ? `${API_ORIGIN}${path}` : null);
 
 // ==============================
