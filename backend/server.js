@@ -30,8 +30,10 @@ if (process.env.JWT_SECRET.length < 16) {
 
 const app = express();
 
-const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
-app.use(cors({ origin: [clientUrl, "http://127.0.0.1:5173"] }));
+const clientUrls = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((url) => url.trim().replace(/\/$/, ""));
+app.use(cors({ origin: [...clientUrls, "http://127.0.0.1:5173"] }));
 app.use(express.json({ limit: "100kb" }));
 // Mga litrato ng damit
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
