@@ -34,8 +34,9 @@ const clientUrls = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
   .map((url) => url.trim().replace(/\/$/, ""));
 
-// Pinapayagan din ang lahat ng Vercel link ng SlayDay (production, branch, preview)
-const vercelPattern = /^https:\/\/slay-?day[a-z0-9-]*\.vercel\.app$/;
+// Pinapayagan din ang lahat ng Vercel link na nagsisimula sa "slay"
+// (production, branch, preview, at ang may random hash)
+const vercelPattern = /^https:\/\/slay[a-z0-9-]*\.vercel\.app$/;
 
 app.use(
   cors({
