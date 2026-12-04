@@ -33,7 +33,22 @@ const app = express();
 const clientUrls = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
   .map((url) => url.trim().replace(/\/$/, ""));
-app.use(cors({ origin: [...clientUrls, "http://127.0.0.1:5173"] }));
+
+// Pinapayagan din ang lahat ng Vercel link ng SlayDay (production, branch, preview)
+const vercelPattern = /^https:\/\/slay-?day[a-z0-9-]*\.vercel\.app$/;
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      const allowed =
+        !origin ||
+        clientUrls.includes(origin) ||
+        origin === "http://127.0.0.1:5173" ||
+        vercelPattern.test(origin);
+      callback(null, allowed);
+    },
+  })
+);
 app.use(express.json({ limit: "100kb" }));
 // Mga litrato ng damit
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -104,7 +119,8 @@ async function checkDatabase() {
   if (typeof fetch !== "function") {
     console.warn("Warning: this Node version has no fetch. Weather needs Node 18 or newer.");
   }
-    const [imageColumn] = await db.query("SHOW COLUMNS FROM clothing_items LIKE 'image_url'");
+
+  const [imageColumn] = await db.query("SHOW COLUMNS FROM clothing_items LIKE 'image_url'");
   if (imageColumn.length === 0) {
     console.error("The clothing_items table has no image_url column. Run the ALTER TABLE statement.");
     process.exit(1);
